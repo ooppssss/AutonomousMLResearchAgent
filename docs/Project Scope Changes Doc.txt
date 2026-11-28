@@ -1,0 +1,832 @@
+﻿Project Scope Evolution & Research Direction
+
+Consolidated project summary · October 2026
+
+1. Executive summary
+
+The project has evolved from a relatively generic Autonomous ML Research Agent into a more concrete, industry-oriented Task-Driven R&D Agent.
+
+The original idea was to build an agent that receives a research objective, generates hypotheses, preregisters experiments, trains models, performs stress testing, challenges its findings and generates a report.
+
+During our discussions, we identified an important problem with that framing: existing frontier models and research systems can already perform many of these individual tasks, and even automate large portions of the scientific research lifecycle.
+
+Simply combining literature search, dataset discovery, model training, SHAP, multiple agents and a CLI interface does not establish research novelty.
+
+The scope was therefore refined around a more practical use case:
+
+A company provides a real-world technical requirement. The system autonomously investigates existing solutions, discovers relevant literature and datasets, implements promising approaches, executes experiments, independently verifies results, and recommends the most suitable solution with evidence-backed reasoning.
+
+The system also incorporates continuous critic and human oversight.
+
+The central objective is no longer to generate a research idea. It is to solve a client's existing technical problem through an automated, reproducible and verifiable R&D workflow.
+
+2. How the project scope has improved
+
+There have been several important changes.
+
+Original direction vs current direction
+
+Original direction
+
+Aspect
+
+Input	Research objective or hypothesis
+
+Primary purpose	Conduct autonomous ML research
+
+Literature	Generate research hypotheses
+
+Current direction
+
+Real-world task provided by a client
+
+Develop and evaluate solutions for industry requirements
+
+Discover existing approaches and extract implementable methods
+
+Datasets	Inspect a user-provided Discover, evaluate and select suitable datasets dataset
+
+Experimentation	Train models and test hypotheses
+
+Preregistration	Freeze a generated hypothesis
+
+Implement multiple approaches from existing literature and compare them
+
+Commit to the experimental protocol before confirmatory execution
+
+Verification	Synthetic stress testing Independent leakage detection, robustness and skeptic agent
+
+Human
+involvement
+
+Primarily approval at certain stages
+
+checks, reproducibility and adversarial evaluation
+
+Continuous monitoring and intervention throughout the workflow
+
+Output
+
+Research findings and
+an audit report
+
+Recommended solution, implementation, benchmarks, explanations and complete audit trail
+
+The biggest improvement
+
+The system is now problem-oriented rather than hypothesis-oriented.
+
+A client does not need to know which algorithm to use, which research papers are relevant or which datasets are suitable.
+
+They simply describe what they want to achieve.
+
+The system investigates the problem and determines how to approach it.
+
+3. Final project vision
+
+Task-Driven R&D Agent
+
+Proposed product vision
+
+A system that transforms high-level industry requirements into experimentally evaluated, independently verified and evidence-backed technical solutions.
+
+Input: A client's technical requirement.
+
+Process: Literature discovery, dataset discovery, approach selection, preregistration, implementation, experimentation, verification and human oversight.
+
+Output: The best-supported solution, its implementation, experimental evidence, limitations and an explanation of why it was selected.
+
+The system should work as a virtual R&D engineering team.
+
+Instead of requiring a company to assign researchers and engineers to investigate every new technical problem manually, the company can delegate much of the investigation and experimentation to the system.
+
+The client remains involved through approval checkpoints and can challenge or redirect decisions.
+
+4. Final workflow
+
+This is the workflow we converged on during the discussion.
+
+┌──────────────────────────────────────────────┐
+
+│ 1. CLIENT TASK	│
+
+│ Requirements, constraints, budget and
+
+│
+
+│ success criteria.	│
+
+└──────────────────────┬───────────────────────┘
+
+↓ ┌──────────────────────────────────────────────┐ │ 2. LITERATURE & DATASET DISCOVERY
+
+│
+
+│ Find relevant research papers, existing
+│ methods and suitable datasets. └──────────────────────┬───────────────────────┘
+
+│
+
+│
+
+↓ ┌──────────────────────────────────────────────┐
+
+│ 3. APPROACH SELECTION	│
+
+│ Identify promising methods and select
+│ candidate approaches for the task. └──────────────────────┬───────────────────────┘
+
+│
+│
+
+↓ ┌──────────────────────────────────────────────┐ │ 4. PREREGISTRATION & PLANNING
+
+│
+
+│ Define hypotheses, metrics and evaluation │
+│ criteria before experiments. └──────────────────────┬───────────────────────┘
+
+│
+
+↓ ┌──────────────────────────────────────────────┐ │ 5. IMPLEMENTATION & EXPERIMENTATION
+
+│
+
+│ Implement candidate solutions, execute
+│ experiments and compare results. └──────────────────────┬───────────────────────┘
+
+│
+
+│
+
+↓ ┌──────────────────────────────────────────────┐ │ 6. INDEPENDENT VERIFICATION
+
+│
+
+│ Check leakage, shortcuts, robustness and │
+
+│ reproducibility.	│
+
+└──────────────────────┬───────────────────────┘
+
+↓ ┌──────────────────────────────────────────────┐ │ 7. CRITIC & HUMAN OVERSIGHT
+
+│
+
+│ Review decisions, challenge conclusions, │
+
+│ approve, reject or redirect the process. │ └──────────────────────┬───────────────────────┘
+
+↓ ┌──────────────────────────────────────────────┐ │ 8. FINAL EVALUATION & RECOMMENDATION
+
+│
+
+│ Select the best-supported solution and │
+│ explain its performance and limitations. │ └──────────────────────┬───────────────────────┘
+
+↓ ┌──────────────────────────────────────────────┐
+
+│ 9. CLIENT DELIVERABLE	│
+
+│ Recommended solution, evidence, code,
+│ results and audit trail. └──────────────────────────────────────────────┘
+
+│
+
+│
+
+Cross-cutting components: Cost and budget management, experiment tracking, audit logs and human oversight operate throughout the workflow.
+
+An important architectural detail is that the critic and human reviewer should not be restricted to step 7. They should be able to intervene at any critical stage.
+
+5. Detailed explanation of each stage
+
+1. Client task
+
+The client describes the desired outcome in natural language.
+
+For example:
+
+●​ Develop a lightweight image-recognition model.
+●​ Build an efficient forecasting system.
+
+●​ Improve the accuracy of a classification system.
+●​ Develop an NLP-based detection feature.
+
+The system extracts:
+
+●​ Functional requirements.
+●​ Performance expectations.
+●​ Hardware constraints.
+
+●​ Cost constraints.
+
+●​ Deployment requirements.
+●​ Evaluation criteria.
+
+2. Literature and dataset discovery
+
+The system investigates existing research rather than immediately attempting to invent a new solution.
+
+It should:
+
+●​ Search relevant research papers.
+
+●​ Identify existing architectures and algorithms.
+
+●​ Extract methodologies and experimental configurations.
+●​ Discover publicly available datasets.
+
+●​ Examine dataset suitability, quality and licensing.
+●​ Identify limitations in existing approaches.
+
+An important distinction: discovering a dataset does not mean the system automatically has permission to use it. Licensing and access restrictions must be checked.
+
+3. Approach selection
+
+The system extracts promising approaches from the literature.
+
+For example, if the task involves computer vision, it might identify:
+
+●​ CNN-based architectures.
+●​ Vision Transformers.
+
+●​ Lightweight architectures.
+●​ Knowledge distillation.
+●​ Quantization.
+
+It compares their suitability against the client's requirements.
+
+It should not simply select the paper with the highest reported accuracy. It must consider whether the methodology and reported results are relevant to the client's environment.
+
+4. Preregistration and planning
+
+This module remains an important part of the project.
+
+Before confirmatory experiments, the system records:
+
+●​ Hypothesis.
+●​ Rationale.
+
+●​ Expected outcomes.
+
+●​ Primary and secondary metrics.
+●​ Evaluation methodology.
+
+●​ Acceptance and falsification criteria.
+
+●​ Allowed approaches.
+●​ Experiment budget.
+
+The preregistration should be immutable after commitment, with any subsequent changes recorded as deviations.
+
+One clarification from our discussions: the system can adapt its implementation plan, but it must not silently change its original experimental criteria after seeing results.
+
+5. Implementation and experimentation
+
+The agent:
+
+●​ Generates an implementation plan.
+●​ Writes the required code.
+
+●​ Configures models.
+
+●​ Trains and evaluates candidate approaches.
+●​ Compares different configurations.
+
+●​ Records results and execution details.
+
+The objective is to find the approach that best satisfies the client's requirements, not necessarily the approach with the highest accuracy.
+
+6. Independent verification
+
+This is one of the most important parts of the proposed system.
+
+A separate verification component checks whether the results are trustworthy.
+
+It examines:
+
+●​ Data leakage.
+
+●​ Invalid train/test splits.
+●​ Target leakage.
+
+●​ Spurious correlations.
+●​ Shortcut learning.
+
+●​ Distribution shift.
+
+●​ Noise and missing data.
+●​ Subgroup performance.
+●​ Reproducibility.
+
+It should also perform targeted stress tests based on the specific task.
+
+7. Critic and human oversight
+
+A critic evaluates the decisions made by the other agents.
+
+It can question:
+
+●​ Why was this dataset selected?
+
+●​ Why was this architecture preferred?
+●​ Are the experimental comparisons fair?
+●​ Is the conclusion supported by the results?
+●​ Are there alternative explanations?
+
+●​ Should additional experiments be performed?
+
+The human reviewer can approve, reject or redirect decisions.
+
+This makes the system human-supervised rather than blindly autonomous.
+
+8. Final evaluation and recommendation
+
+The system compares the candidate solutions against the original client requirements.
+
+It should explain:
+
+●​ Why a particular model was selected.
+●​ How it performed against alternatives.
+
+●​ Whether it meets hardware and latency requirements.
+●​ What limitations were discovered.
+
+●​ Which conditions cause performance degradation.
+●​ What further improvements are possible.
+
+9. Client deliverable
+
+The final output should be more than a PDF report.
+
+It should contain:
+
+1.​ Recommended model or solution.
+2.​ Executable implementation/code.
+
+3.​ Model weights and configuration where applicable.
+4.​ Dataset sources and licensing information.
+
+5.​ Experimental comparisons.
+6.​ Explainability results.
+
+7.​ Stress-test results.
+8.​ Verification report.
+9.​ Known limitations.
+
+10.​Complete experiment history and audit trail.
+
+6. Concrete use case: A company wants an on-device FER model
+
+This was the example we discussed, and it is a good way to explain the project to your guide. Industry use case
+
+Client: A parental technology company
+Requirement:
+
+Develop a Facial Expression Recognition (FER) model that can run directly on a mobile device. Constraints:
+
+●​ Low inference latency.
+●​ Small model size.
+
+●​ Low memory consumption.
+
+●​ Acceptable recognition performance.
+
+●​ Robustness to lighting, pose and image-quality variations.
+●​ No dependence on cloud inference for normal operation.
+
+The client does not tell the system which model to use.
+They simply provide the requirement.
+
+What the system does
+
+Stage	Example activity
+
+Literature discovery
+
+Finds existing FER architectures and lightweight vision models.
+
+Identifies suitable FER datasets and checks their licensing and limitations.
+
+Dataset discovery
+
+Selects MobileNet, EfficientNet and other appropriate candidates.
+
+Approach selection
+
+Preregistration	Defines accuracy, latency, model-size and robustness criteria.
+
+Implementation	Trains and configures candidate models.
+
+Experimentation	Compares performance and deployment efficiency.
+
+Verification	Tests unseen subjects, lighting variations, poses and potential dataset bias.
+
+Critic	Challenges the selected architecture and experimental conclusions.
+
+Human oversight	Allows the client or researcher to approve major decisions.
+
+Final	Selects the best-supported model for the target device.
+
+recommendation
+
+What the client finally receives
+
+Suppose the system evaluates three candidate models.
+
+Model Accuracy
+
+Model
+size
+
+Latency
+
+Model A 91%
+
+25 MB
+
+85 ms
+
+Model B 89%
+
+8 MB
+
+32 ms
+
+Model C 93%
+
+120 ms
+
+45 MB
+
+These are illustrative numbers, not experimental results.
+
+Suppose the client's maximum model size is 10 MB and maximum latency is 50 ms. Model C has the highest accuracy, but it fails both deployment constraints.
+
+Model B is therefore the most suitable candidate among these three, subject to further verification.
+
+The agent explains:
+
+Model B was selected because it satisfies the specified mobile deployment constraints while retaining competitive recognition performance. Although Model C achieved higher accuracy, it exceeded the permitted model size and latency.
+
+It also provides the stress-test results, limitations, code and experimental records.
+
+This is the distinction between selecting the most accurate model and selecting the most suitable solution for the client's actual problem.
+
+One scientific qualification: FER recognizes visible facial-expression patterns; it cannot reliably establish a person's actual internal emotional state. That distinction must be reflected in the product claims and evaluation.
+
+7. What was discarded or changed?
+
+This is important because your project has gone through several iterations.
+
+Earlier idea	Current decision	Reason
+
+User provides a research Changed to client-provided	Better reflects industry R&D
+
+hypothesis	technical task	requirements.
+
+Agent independently
+generates a research
+objective
+
+Discarded as the primary workflow
+
+Build a general AI agent
+builder GUI
+
+Discarded
+
+Focus primarily on model Expanded
+training
+
+Explainability as the main Retained as a supporting
+
+contribution	capability
+
+Multiple agents as the	Discarded
+
+primary novelty
+
+Ensemble learning as the Discarded
+central approach
+
+Changed
+
+Every node powered by
+an LLM
+
+Only synthetic-data
+stress testing
+
+Expanded
+
+The client already defines the problem.
+
+The objective is a specialized R&D platform, not a generic agent-building tool.
+
+Model training is only one part of the R&D process.
+
+SHAP and related methods already exist.
+
+Multi-agent orchestration alone is insufficient novelty.
+
+Ensemble learning is an ML technique, not the research workflow.
+
+Deterministic operations should use conventional software and statistical tools.
+
+Verification includes leakage, shortcuts, distribution shift and reproducibility.
+
+Frontier models for every Changed to	Potential cost reduction and
+
+operation	specialized/open-weight	greater control.
+
+model strategy
+
+A conventional web	Shifted towards a	Better suited to interactive,
+
+dashboard	Codex/Claude Code-style	agent-driven workflows.
+
+CLI/TUI
+
+Some capabilities were not discarded; their roles were clarified.
+
+For example, SHAP, preregistration, synthetic-data generation and explainability remain in the architecture, but none is being claimed as a novel invention by itself.
+
+8. Technology and architecture direction
+
+We also discussed how to implement the system.
+
+The proposed technology stack is:
+
+Component
+
+Suggested technology	Purpose
+
+Workflow	LangGraph	Manage state, branching, loops
+
+orchestration	and checkpoints
+
+LLM abstraction	LangChain	Model and tool integrations
+
+Local models	Ollama	Run open-weight models locally
+
+Structured output	Pydantic	Validate agent outputs
+
+CLI/TUI	Typer + Rich or Textual	Codex-like interaction
+
+ML experimentation	Scikit-learn, PyTorch, XGBoost	Training and evaluation
+
+Explainability	SHAP, permutation importance,	Explain model behaviour
+
+Grad-CAM
+
+Synthetic data	SDV	Generate synthetic datasets
+
+Experiment tracking MLflow	Store runs, metrics and artifacts
+
+Persistence	JSON/JSONL + SQLite initially	Research state and audit history
+
+These are proposed choices, not a finalized or benchmark-validated stack.
+
+Important architectural principle
+
+We decided that not everything should be an LLM agent.
+
+For example:
+
+●​ Literature discovery can use retrieval and LLM assistance.
+●​ Hypothesis generation can use an LLM.
+
+●​ Preregistration validation should be deterministic.
+●​ Model training should use Python ML libraries.
+●​ Metric calculation should be deterministic.
+
+●​ Leakage checks should combine programmatic checks and agent critique. ●​ Decision-making should use explicit policies supported by evidence.
+
+●​ Human approval should be enforced by the orchestration layer.
+
+LangGraph manages the workflow. LLMs handle reasoning and planning. Python tools execute experiments. Deterministic components enforce experimental integrity.
+
+This is a much stronger architecture than having several LLMs continuously converse with one another.
+
+9. What happened to the original research scope?
+
+This is arguably the most important section for your paper.
+
+We identified that the following areas already have substantial research:
+
+Research area	Existing work discussed
+
+End-to-end automated scientific	The AI Scientist (2024)
+
+discovery
+
+ML engineering agents	MLE-bench (2025)
+
+Scientific discovery agent evaluation	ScienceAgentBench
+(2025)
+
+Automated hypothesis falsification	POPPER (2025)
+
+Preregistration for AI-agent experiments	Vaccaro et al. (ICML 2026)
+
+Rediscovery of scientific insights	FIRE-Bench (ICML 2026)
+
+These papers are particularly important because they challenge the initial novelty claims.
+
+What we concluded
+
+The following are not sufficiently novel on their own:
+
+1.​ An agent that searches research papers.
+2.​ An agent that discovers datasets.
+
+3.​ An agent that writes ML code.
+
+4.​ An agent that trains multiple models.
+5.​ An agent that uses SHAP.
+
+6.​ A skeptic agent that critiques findings.
+
+7.​ A LangGraph workflow combining all of these.
+
+Even an end-to-end system is not automatically novel simply because all the components are integrated.
+
+The revised research opportunity
+
+We identified a more defensible direction:
+
+Investigating whether a cost-aware, preregistration-enforced and independently verified R&D workflow can produce more reliable solutions than a conventional AI coding/research agent.
+
+This shifts the research contribution from building more agents to evaluating the reliability of the complete workflow.
+
+10. The proposed research contribution
+
+I would organize the paper around three connected contributions.
+
+Contribution 1: Experimental protocol enforcement
+
+The system records experimental commitments before confirmatory execution.
+
+It prevents silent changes to:
+
+●​ Hypotheses.
+●​ Primary metrics.
+
+●​ Evaluation strategies.
+●​ Acceptance thresholds.
+●​ Experiment budgets.
+
+Any deviations are separately recorded.
+
+The research question:
+
+Does enforced preregistration reduce outcome-driven changes and improve the integrity of agent-executed experiments?
+
+Contribution 2: Targeted adversarial verification
+
+Rather than running generic stress tests, the system selects tests based on the assumptions and potential weaknesses of the chosen approach.
+
+For example:
+
+●​ Leakage detection.
+●​ Feature ablation.
+●​ Distribution shift.
+
+●​ Subgroup evaluation.
+●​ Noise sensitivity.
+
+●​ Reproducibility checks.
+
+The research question:
+
+Can targeted verification identify unreliable or misleading findings more effectively than a conventional agent's evaluation process?
+
+Contribution 3: Cost-aware task execution
+
+Since you intend to use smaller, specialized or open-weight models rather than relying entirely on expensive frontier models, you can investigate whether task-specific model routing offers a useful cost/performance trade-off.
+
+For example:
+
+●​ A smaller model handles dataset descriptions.
+
+●​ Another model extracts methodologies from papers.
+
+●​ A stronger model handles difficult approach-selection decisions. ●​ Deterministic Python components execute and verify experiments.
+
+The research question:
+
+Can specialized model routing reduce the cost of completing R&D tasks without significantly degrading solution quality or verification reliability?
+
+These are proposed research contributions. Their novelty must still be established through a more exhaustive literature review and experiments.
+
+11. How to make the research scope scientifically valid
+
+This was your biggest concern: how do we make this publishable rather than just building a product?
+
+The answer is to separate the product demonstration from the research evaluation.
+
+Proposed experimental comparison
+
+Build three configurations:
+
+Configuration	Description
+
+Conventional AI coding/research agent without enforced verification
+
+Baseline A
+
+Agent with preregistration but without mandatory adversarial verification
+
+Baseline B
+
+Preregistration + targeted verification + critic + decision policies
+
+Proposed
+system
+
+Keep the underlying model, task, compute budget and tools as comparable as possible.
+
+Evaluate using measurable metrics
+
+Metric	What it measures
+
+Whether the system satisfies the client requirements
+
+Task success rate
+
+Leakage detection rate Whether it detects deliberately introduced leakage
+
+How often it accepts intentionally misleading findings
+
+False acceptance rate
+
+Robustness	Whether conclusions survive specified stress conditions
+
+Reproducibility	Whether experiments can be reproduced
+
+Protocol integrity	Whether deviations from preregistration are detected
+
+Cost per completed	Total inference, compute and execution cost
+
+task
+
+Human intervention rate How frequently human correction is needed
+
+Use controlled benchmark tasks with known failure conditions, repeated trials and predefined evaluation criteria.
+
+This is what makes the research scope defensible.
+
+A particularly important distinction
+
+Your project has two evaluation levels:
+Level 1 — Engineering evaluation
+
+Can the system actually discover papers, find datasets, implement models and complete the workflow?
+
+Level 2 — Research evaluation
+
+Does the proposed verification and preregistration methodology measurably improve the reliability, reproducibility or cost of the resulting solutions?
+
+Level 1 establishes that the product works.
+
+Level 2 establishes whether your proposed research contribution is valuable. You need both, but Level 2 is what makes the paper interesting.
+
+12. What is the scope of domain support?
+
+We discussed expanding beyond tabular ML to NLP, computer vision, deep learning and time series.
+
+The architectural direction is to make the system domain-independent at the orchestration level, with specialized domain adapters.
+
+Possible tasks	Verification examples
+
+Domain
+
+Tabular ML	Classification, regression
+
+Leakage, split sensitivity, subgroup robustness
+
+NLP	Classification, text detection
+
+Paraphrasing, spelling variation, domain shift
+
+Computer	Classification, detection, FER Lighting, pose, corruption, unseen subjects
+
+vision
+
+Time series	Forecasting, anomaly	Temporal leakage, drift, different time
+
+detection	periods
+
+Deep learning	CNNs, transformers,	Ablation, generalization, seed sensitivity
+
+fine-tuning
+
+However, I strongly recommend that you do not attempt to implement all domains simultaneously.
+
+Initial implementation: One complete domain, preferably tabular ML or the FER use case.
+
+Later extensions: NLP, computer vision and time series.
+
+The common research workflow should remain unchanged; only the dataset handling, experiment execution, evaluation and stress-testing modules should differ.

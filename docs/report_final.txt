@@ -1,0 +1,2402 @@
+﻿A PRELIMINARY PROJECT REPORT ON
+
+TASK-DRIVEN R&D AGENT WITH PREREGISTRATION-ENFORCED VERIFICATION AND
+
+COST-AWARE EXECUTION
+
+SUBMITTED TO THE SAVITRIBAI PHULE PUNE UNIVERSITY, PUNE
+
+IN THE PARTIAL FULFILLMENT OF THE REQUIREMENTS
+
+FOR THE AWARD OF THE DEGREE
+
+OF
+
+BACHELOR OF ENGINEERING (Artificial Intelligence and Data Science)
+
+SUBMITTED BY
+
+Shivpratap Mithpalli	Exam No : 44137
+
+Harshit Pandhare	Exam No : 44143
+
+Ayush Bhagwatkar	Exam No : 44108
+
+Nupur Samrit	Exam No : 44160
+
+DEPARTMENT OF ARTIFICIAL INTELLIGENCE
+
+AND DATA SCIENCE
+
+PUNE INSTITUTE OF COMPUTER TECHNOLOGY
+
+DHANKAWADI, PUNE – 43
+
+2026-2027
+
+SAVITRIBAI PHULE PUNE UNIVERSITY
+
+SCTR’s PUNE INSTITUTE OF COMPUTER TECHNOLOGY, PUNE DEPARTMENT OF ARTIFICIAL INTELLIGENCE AND DATA SCIENCE
+
+2026 – 2027
+
+CERTIFICATE
+
+This is to certify that the preliminary project report entitled
+
+“TASK-DRIVEN R&D AGENT WITH PREREGISTRATION-ENFORCED
+
+VERIFICATION AND COST-AWARE EXECUTION”
+
+Submitted by
+
+Shivpratap Mithpalli	Exam No : 44137
+
+Harshit Pandhare	Exam No : 44143
+
+Ayush Bhagwatkar	Exam No : 44108
+
+Nupur Samrit	Exam No : 44160
+
+are bonafide students of this institute and the work has been carried out by them under the supervision of Dr. G. V. Kale and it is approved for the partial fulfillment of the requirement of Savitribai Phule Pune University, for the award of the degree of Bachelor of Engineering (Artificial Intelligence and Data Science).
+
+Dr. G. V. Kale	Dr. G. V. Kale
+
+Guide	Head,
+
+Department of AI&DS
+
+Dr. S. T. Gandhe
+
+Principal,
+
+SCTR’s Pune Institute of Computer Technology
+
+Place: Pune
+Date:
+
+ACKNOWLEDGEMENT
+
+We express our sincere gratitude to our project guide, Dr. G. V. Kale, for the continuous guidance, critical feedback and encouragement that shaped this work from the initial idea to the present preliminary report. Her insistence on scientific rigour directly influenced the verification-centred design of the proposed system.
+
+We are thankful to Dr. G. V. Kale, Head of the Department of Artificial Intelligence and Data Science, and to Dr. S. T. Gandhe, Principal, Pune Institute of Computer Technology, for providing the facilities and an academic environment that made this work possible. We also thank all the faculty members of the department for their valuable suggestions during the project review sessions, and our families and friends for their constant support.
+
+Shivpratap Mithpalli
+
+Harshit Pandhare Ayush Bhagwatkar
+
+Nupur Samrit
+
+ABSTRACT
+
+Autonomous machine learning agents that take a dataset and a goal and carry out experimentation independently have shown promise but remain unreliable: on a benchmark of 75 real-world Kaggle competitions, the best agent reaches competitive performance in fewer than 17% of the tasks. A deeper limitation is that existing systems are hypothesisoriented rather than problem-oriented. They require the user to specify a research objective and provide a dataset, whereas industry clients simply describe a technical requirement and expect the system to investigate and resolve it.
+
+This project proposes a Task-Driven R&D Agent that transforms a client’s highlevel technical requirement into an experimentally evaluated, independently verified and evidence-backed solution. The system autonomously discovers relevant literature and datasets, selects promising approaches, commits to an experimental protocol through immutable preregistration before any experiment is run, implements and compares candidate solutions, and applies targeted adversarial verification. A cost-aware decision layer routes tasks to specialised or open-weight models rather than relying uniformly on expensive frontier models. Continuous critic and human oversight operate throughout the workflow rather than only at a final approval stage. Two alternative designs, a Bayesian experimental-design agent and a tournament-style red-team framework, were analysed and rejected in favour of the proposed architecture.
+
+The report presents the literature survey, project plan, software requirements specification and system design, together with operational definitions of the key decision points. The research contribution is evaluated along three axes: protocol integrity under enforced preregistration, targeted verification catch-rate against deliberately introduced failures, and cost-per-task savings from specialised model routing. The work so far establishes the architecture and its verification logic, and the implementation and evaluation will follow in the next semester.
+
+TABLE OF CONTENTS
+
+List of Abbreviations	vii
+
+List of Figures	viii
+
+List of Tables	ix
+
+1 Introduction	1
+
+1.1 Motivation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1 1.2 Problem Definition . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+
+1.2.1 Problem Statement . . . . . . . . . . . . . . . . . . . . . . . . . 2 1.2.2 Objectives . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 1.2.3 Scope and Expected Outcome . . . . . . . . . . . . . . . . . . . 3 1.2.4 Organization of the Report . . . . . . . . . . . . . . . . . . . . . 3 1.3 Alignment with Sustainable Development Goals . . . . . . . . . . . . . . 3
+
+2 Literature Survey	5
+
+2.1 Autonomous ML Agents and Their Reliability . . . . . . . . . . . . . . . 5 2.2 Preregistration and Auditable Reasoning . . . . . . . . . . . . . . . . . . 5 2.3 Multi-Agent Verification and Critique . . . . . . . . . . . . . . . . . . . 5 2.4 Synthetic Tabular Data for Stress-Testing . . . . . . . . . . . . . . . . . 6 2.5 Feature Engineering, Data Quality and Leakage . . . . . . . . . . . . . . 6 2.6 Uncertainty Quantification and Stopping . . . . . . . . . . . . . . . . . . 6 2.7 Summary and Research Gap . . . . . . . . . . . . . . . . . . . . . . . . 6
+
+3 Project Plan	8
+
+3.1 Estimates . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+
+3.1.1 Effort and Time Estimates . . . . . . . . . . . . . . . . . . . . . 8 3.1.2 Reconciled Estimates . . . . . . . . . . . . . . . . . . . . . . . . 8 3.2 Risk Management . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+
+3.2.1 Risk Identification . . . . . . . . . . . . . . . . . . . . . . . . . 9 3.2.2 Risk Analysis . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9 3.2.3 Overview of Risk Mitigation, Monitoring, Management . . . . . 9 3.3 Project Schedule . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+
+3.3.1 Project Task Set . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+
+3.3.2 Task Network . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10 3.3.3 Timeline Chart . . . . . . . . . . . . . . . . . . . . . . . . . . . 10 3.4 Team Organization . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+
+3.4.1 Team Structure . . . . . . . . . . . . . . . . . . . . . . . . . . . 10 3.4.2 Management Reporting and Communication . . . . . . . . . . . 10
+
+4 Software Requirements Specification	11
+
+4.1 Introduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
+
+4.1.1 Project Scope . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11 4.1.2 Use Cases and Characteristics . . . . . . . . . . . . . . . . . . . 11 4.1.3 Assumptions and Dependencies . . . . . . . . . . . . . . . . . . 11 4.2 Functional Requirements . . . . . . . . . . . . . . . . . . . . . . . . . . 12 4.3 External Interface Requirements . . . . . . . . . . . . . . . . . . . . . . 13 4.4 Nonfunctional Requirements . . . . . . . . . . . . . . . . . . . . . . . . 13 4.5 System Requirements . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14 4.6 Analysis Models: SDLC Model to Be Applied . . . . . . . . . . . . . . . 14
+
+5 System Design	15
+
+5.1 System Architecture . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 15
+
+5.1.1 Alternative Approaches Considered . . . . . . . . . . . . . . . . 15 5.1.2 Selected Approach . . . . . . . . . . . . . . . . . . . . . . . . . 15 5.1.3 Architectural Refinements Adopted . . . . . . . . . . . . . . . . 15 5.1.4 Operational Definitions of Key Decision Points . . . . . . . . . . 16 5.1.5 Illustrative Execution Scenario . . . . . . . . . . . . . . . . . . . 19 5.2 Data Flow Diagrams . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20 5.3 Entity Relationship Diagrams . . . . . . . . . . . . . . . . . . . . . . . . 20 5.4 UML Diagrams . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21
+
+6 Other Specification	24
+
+6.1 Advantages . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24 6.2 Limitations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 24 6.3 Applications . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 25
+
+7 Conclusions and Future Work	26
+
+A Problem Statement Feasibility Assessment	27
+
+A.1 Formulation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27 A.2 Satisfiability Analysis . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27 A.3 Complexity Classification . . . . . . . . . . . . . . . . . . . . . . . . . . 27 A.4 Conclusion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 27
+
+B Plagiarism and AI Report	28
+
+References	38
+
+Abbreviation AI
+API
+AUC
+CI
+CLI
+CV
+DFD
+EIG
+ER
+FER
+FR / NFR HEP JSONL
+KS
+LLM
+MI
+ML
+NLP
+R&D
+SDG
+SDLC
+SHA
+SHAP
+SRS
+TUI
+UML
+UQ
+
+LIST OF ABBREVIATIONS
+
+Illustration
+Artificial Intelligence
+
+Application Programming Interface Area Under the ROC Curve Confidence Interval Command-Line Interface Computer Vision
+
+Data Flow Diagram
+Expected Information Gain
+Entity Relationship
+
+Facial Expression Recognition Functional / Non-Functional Requirement Hypothesis Evolution Protocol
+
+JSON Lines
+Kolmogorov–Smirnov
+Large Language Model
+Mutual Information
+Machine Learning
+
+Natural Language Processing Research and Development Sustainable Development Goal Software Development Life Cycle Secure Hash Algorithm
+
+SHapley Additive exPlanations Software Requirements Specification Text-based User Interface
+
+Unified Modeling Language
+Uncertainty Quantification
+
+LIST OF FIGURES
+
+3.1 Task Network . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10 3.2 Timeline Chart (13-week development window) . . . . . . . . . . . . . . 10
+
+4.1 Iterative Incremental SDLC Model . . . . . . . . . . . . . . . . . . . . . 14
+
+5.1 System Architecture . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17 5.2 DFD Level – 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20 5.3 DFD Level – 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20 5.4 ER Diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21 5.5 Use Case Diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 21 5.6 Class Diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22 5.7 Sequence Diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22 5.8 State Machine Diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . 23 5.9 Deployment Diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . . 23
+
+LIST OF TABLES
+
+1.1 Alignment of the Project with the SDGs . . . . . . . . . . . . . . . . . . 4
+
+2.1 Closest Related Work and Differentiation . . . . . . . . . . . . . . . . . 7
+
+3.1 Bottom-up Effort Estimate . . . . . . . . . . . . . . . . . . . . . . . . . 8 3.2 Risk Analysis (P = Probability, I = Impact; L/M/H) . . . . . . . . . . . . 9
+
+5.1 Comparison of Candidate Architectures . . . . . . . . . . . . . . . . . . 16 5.2 Pre-registration Record Schema . . . . . . . . . . . . . . . . . . . . . . 18 5.3 Initial Parameter Values (to be tuned in Semester II) . . . . . . . . . . . . 18 5.4 Illustrative End-to-End Example (FER Use Case) . . . . . . . . . . . . . 19
+
+1. INTRODUCTION
+
+1.1 MOTIVATION
+
+Machine learning experimentation is an iterative scientific activity. A practitioner forms a hypothesis about what drives a target variable, selects features and models, evaluates them and decides whether the evidence is strong enough to report. Large language models (LLMs) have made it possible to automate this loop with autonomous agents that accept a dataset and a research goal and run the whole cycle. These agents are still unreliable. On MLE-bench, which evaluates agents on 75 real-world Kaggle competitions, the best configuration reaches bronze-medal level in only 16.9% of competitions [1].
+
+The “AI Scientist” family of systems automates the pipeline from idea to code, experiment and paper [2]. Its successor reports that its experimentation followed a strictly linear hypothesis-testing routine [3], and a recent critique documents hidden pitfalls that become invisible as automation increases [4]. The practical consequence is that such agents repeatedly try models and hyperparameters, keep the winner and explain it afterwards. This “try everything, explain the winner” behaviour cannot tell a real, generalisable pattern from a statistical artifact of one train–test split.
+
+Afurtherlimitationisthatexistingsystemsarehypothesis-oriented ratherthanproblemoriented. They require the user to already know what to investigate and to supply a dataset. Industry clients, however, present technical requirements without knowing which algorithms, papers or datasets are relevant. No current system transforms a high-level client requirement into an autonomously investigated, implemented and independently verified solution through a reproducible R&D workflow.
+
+Human-subjects research addressed a related problem with preregistration, in which hypotheses and analysis plans are committed before data are examined [5]. It has been argued that the same practice should be extended to experiments run by AI agents [6]. This project is motivated by the need for a Task-Driven R&D Agent whose conclusions are verifiable: committed to an experimental protocol before execution, re-tested through targeted adversarial verification, challenged by an independent critic, and produced at a cost that scales with task complexity rather than defaulting uniformly to expensive frontier models.
+
+1.2 PROBLEM DEFINITION
+
+1.2.1 Problem Statement
+
+Given a client’s technical requirement R expressed in natural language, together with constraints on performance, hardware, cost and deployment, design a Task-Driven R&D Agent that (i) discovers relevant literature and identifies existing approaches, (ii) discovers, evaluates and selects suitable datasets without requiring the client to supply one, (iii) commitstoanexperimentalprotocolthroughimmutablepreregistrationbeforeanyconfirmatory experiment is run, (iv) implements and compares candidate solutions drawn from the literature, (v) independently verifies results through targeted adversarial checks including leakage detection, robustness evaluation and reproducibility testing, (vi) routes subtasks to specialised or open-weight models rather than uniformly using expensive frontier models, and (vii) emits a complete, timestamped audit trail so that a human reviewer can verify that the recommended solution was selected through evidence-backed reasoning rather than undirected search.
+
+1.2.2 Objectives
+
+1. To implement a literature and dataset discovery module that identifies existing approaches and evaluates dataset suitability and licensing from a client-provided technical requirement.
+
+2. To implement an auditable preregistration mechanism that locks the experimental protocol, metrics and acceptance criteria before any confirmatory experiment is executed.
+
+3. To build a targeted adversarial verification module that selects and applies stress tests based on the assumptions and known weaknesses of the chosen approach, covering leakage, distribution shift, subgroup performance and reproducibility.
+
+4. To implement an independent critic agent and a human oversight layer that can challenge conclusions and redirect the workflow at any critical stage.
+
+5. To design a cost-aware task-execution layer that routes subtasks to specialised or open-weight models, reducing inference cost without significantly degrading solution quality.
+
+6. To produce a client deliverable comprising the recommended solution, its implementation, experimental comparisons, verification results and a complete audit trail.
+
+7. ToevaluatethesystemagainstaconventionalAIcodingagentandapreregistrationonly agent on measurable metrics including protocol integrity, leakage detection rate, false acceptance rate and cost per completed task.
+
+1.2.3 Scope and Expected Outcome
+
+The system is domain-independent at the orchestration level, with the initial implementation focused on tabular supervised learning and computer vision (specifically Facial Expression Recognition as a concrete use case). NLP and time-series domains are planned extensions sharing the same orchestration workflow, with only the dataset handling, experiment execution and stress-testing modules differing. Fully open-ended scientific discovery and multi-table relational data are out of scope for the initial prototype. The expected outcome is a working prototype, an evaluation against two baseline configurations (a conventional agent and a preregistration-only agent) on controlled benchmark tasks with known failure conditions, and a quantitative comparison across protocol integrity, verification catch-rate and cost-per-task metrics.
+
+1.2.4 Organization of the Report
+
+Section 1.3 maps the project to the United Nations Sustainable Development Goals. Chapter2surveystheliteratureandidentifiestheresearchgap. Chapter3givestheproject plan. Chapter 4 presents the software requirements specification. Chapter 5 describes the system design, including the nine-stage workflow, the two alternative approaches that were considered, and the three research contributions. Chapter 6 lists advantages, limitations and applications, and Chapter 7 concludes with future work. Appendix A analyses the feasibility of the problem statement, and Appendices B and C hold the plagiarism and AI report and the survey paper.
+
+1.3 ALIGNMENT WITH SUSTAINABLE DEVELOPMENT GOALS
+
+The project was mapped against the United Nations Sustainable Development Goals (SDGs) [7]. Four goals are relevant to the problem statement and objectives of Section 1.2. The best-suited SDG is SDG 9 (Industry, Innovation and Infrastructure), because the primary objective of this work is to reduce the engineering cost of solving real-world technical problems by providing companies with a verifiable, automated R&D workflow, which is a direct contribution to industrial innovation and technological capability (Target 9.5). The remaining goals are supporting alignments. Table 1.1 lists each goal and how the project aligns with it.
+
+Table 1.1: Alignment of the Project with the SDGs
+
+SDG No. SDG Name
+
+How the project aligns
+
+9
+
+Target 9.5 (enhance scientific research and upgrade technological capabilities). The system enables companies to delegate technical R&D investigations to an automated agent rather than assigning dedicated researchers and engineers to every new problem. Preregistration-enforced verification, targeted adversarial testing and cost-aware model routing make the resulting solutions more reliable and economically practical. Realised by FR-3 to FR-10 and evaluated through protocol integrity, verification catch-rate and cost-per-task metrics (FR-12).
+
+Industry,
+Innovation and
+Infrastructure
+
+16
+
+Target 16.6 (effective, accountable and transparent
+
+Peace, Justice and
+
+Strong Institutions institutions). Every run produces a timestamped, SHA-256
+
+hash-chained audit trail covering literature discovery, dataset selection rationale, experimental comparisons and verification results (FR-4, FR-11). This supports accountability of data-driven decisions in healthcare, finance and social-science applications.
+
+Quality Education
+
+Target 4.4 (relevant technical and scientific skills). The system models good scientific practice, including preregistration and adversarial verification, and can serve as a benchmark and teaching tool for studying overfitting, data leakage and fabrication in ML research (Section 6.3).
+
+4
+
+Responsible
+Consumption and
+Production
+
+Target 12.2 (efficient use of resources), as a secondary effect. The cost-aware task-execution layer routes subtasks to smaller specialised models and applies a stopping rule (Eq. 5.3, FR-10) that limits spending on low-return experiment trajectories, reducing LLM inference cost.
+
+12
+
+Best-suited SDG: SDG 9 — Industry, Innovation and Infrastructure. The contribution to SDG 9 is a direct outcome of the implemented modules and can be demonstrated during evaluation by comparing the proposed system against a conventional agent on protocol integrity, verification catch-rate and cost-per-task. The other alignments follow from the same design (the audit trail, the teaching use and the cost-aware stopping rule) and will be explained with reference to the corresponding implemented components.
+
+2. LITERATURE SURVEY
+
+2.1 AUTONOMOUS ML AGENTS AND THEIR RELIABILITY
+
+MLE-bench[1]istheheadlineevidencethatcurrentMLagentsarepooratend-to-endML engineering. The AI Scientist [2] and its successor [3] are the reference automated ideato-paper systems this project critiques; [4] shows that automation obscures their failure modes. A common limitation across these systems is that they are hypothesis-oriented: the user must already know what to investigate. This project departs from that framing by taking a client’s technical requirement as input and autonomously determining how to investigate and resolve it. Agent-reliability work [8] argues that a single success-rate metric hides whether an agent reasons consistently, motivating the reasoning trace and explicit stopping criterion. Curie [9] is the main comparison point for the preregistration mechanism; Agent Laboratory [10] studies LLM agents as research assistants.
+
+2.2 PREREGISTRATION AND AUDITABLE REASONING
+
+Preregistration is standard in human-subjects research [5]. An ICML 2026 paper [6] proposes a preregistration template for AI-agent experiments — the most direct precedent for the first research contribution of this project. The Hypothesis Evolution Protocol [11] turns the hypothesis–test–evidence–belief cycle into an explicit, auditable object. FirstResearch [12] introduces a structured certificate (mechanism, assumptions, falsifier, decisive test) that makes a hypothesis inspectable before execution. These works inform the preregistration record and reasoning trace. An important distinction of the proposed system is that preregistration is not limited to a hypothesis: it also locks the experimental protocol, evaluation metrics, acceptance thresholds and experiment budget before any confirmatory run.
+
+2.3 MULTI-AGENT VERIFICATION AND CRITIQUE
+
+HypoForge [13] is the closest architecture, using adversarial generator–discriminator hypothesis generation. A self-reinforcing research framework [14] notes that no prior systemcombinesexecution, anti-fabricationverificationandcross-runlearning. Acompressionbased diagnostic [15] separates genuine gains from validation-set exploitation. BAGEN [16] shows that frontier agents over-spend on doomed trajectories, and that an early-stop signal saves 28–64% of tokens — a core motivation for the cost-aware task-execution layer.
+
+2.4 SYNTHETIC TABULAR DATA FOR STRESS-TESTING
+
+LLM-TabFlow [17] confirms that preserving inter-column relationships remains a significant challenge. A diversity-aware generator study [18] documents overfitting and low fidelity in LLM-based tabular generation; a comprehensive survey [19] provides background. This difficulty is why the verification module uses targeted tests selected on the basis of the chosen approach’s assumptions, rather than generic synthetic data augmentation.
+
+2.5 FEATURE ENGINEERING, DATA QUALITY AND LEAKAGE
+
+MALMAS [20] finds LLM feature-engineering approaches suffer from a restricted feature space and lack learning-objective feedback, motivating a rationale-first approachselectiondesign. AnETHZurichstudy[21]showsLLMagentsstrugglewithdistributionlevel data errors, so a dedicated leakage and data-quality checker is used. Leakage is formalised in [22]; [23] warns that predictive success alone is insufficient evidence of a learnable mechanism in high-dimensional regimes, motivating the well-posedness check.
+
+2.6 UNCERTAINTY QUANTIFICATION AND STOPPING
+
+A taxonomy and empirical study [24] notes that agentic settings are not well covered by existing UQ methods; a companion survey [25] gives theoretical grounding. Conformal prediction [26, 27] offers distribution-free, finite-sample valid prediction sets and is the method adopted for the uncertainty engine.
+
+2.7 SUMMARY AND RESEARCH GAP
+
+Table 2.1 summarises the closest related work and how this project differs. The gap, as established in the cited material, is that no surveyed system (i) accepts a client’s technical requirement rather than a user-provided hypothesis and dataset, (ii) combines preregistration-enforced protocol integrity with targeted adversarial verification selected on the basis of approach-specific assumptions, and (iii) reduces inference cost through specialised model routing — all within a single auditable, human-supervised R&D workflow.
+
+Table 2.1: Closest Related Work and Differentiation
+
+Work	Provides
+
+AI Scientist / v2	Idea-to-paper automation
+
+[2, 3]
+
+Curie [9]
+
+Rigour in automated experiments
+
+Preregistration for
+agents [6]
+
+Template and argument for preregistration
+
+Differentiation of this project
+
+Hypothesis-oriented; no client task intake, no dataset discovery, no industry constraints.
+
+Adds immutable, enforced preregistration covering protocol, metrics and budget. Implemented as an enforced, hash-chained runtime gate covering the full experimental protocol.
+
+Adds approach-targeted adversarial verification and cost-aware model routing. Adversarial hypothesis generation Critic acts after targeted
+
+Auditable hypothesis cycle
+
+HEP [11]
+
+HypoForge [13]
+
+BAGEN [16]
+
+Budget-awareness analysis
+
+verification and covers leakage, distribution shift and reproducibility.
+
+Specialised model routing reduces cost per subtask; stopping rule operates across a nine-stage workflow.
+
+3. PROJECT PLAN
+
+3.1 ESTIMATES
+
+3.1.1 Effort and Time Estimates
+
+Assumptions. The prototype is implemented in Python and is estimated at 6 KLOC (agents, engines, harness and tests), reusing existing libraries. The Semester I activities (survey, architecture, requirements, validation decisions) are complete, and a 13-week development window follows in Semester II with a team of four.
+
+ThebasicCOCOMO(organicmode)model[28]givestheeffortE =2.4(KLOC) 1.05 = 2.4(6) 1.05 ≈15.7 person-months and the duration D=2.5E 0.38 ≈7.1 months. A bottomup estimate by module is given in Table 3.1.
+
+Table 3.1: Bottom-up Effort Estimate
+
+Module / Activity
+
+ID
+
+Requirements, benchmark suite, failure-case catalogue Trace store, task intake, preregistration
+
+T1
+T2
+T3
+T4
+T5
+T6
+T7
+T8
+T9
+
+Literature and dataset discovery
+
+Approach selection, experimentation engine, baselines Targeted verification engine
+
+Critic agent and human oversight
+Model router and cost-aware execution Decision/stopping agent and planner loop Integration and three-configuration evaluation
+
+T10 Deliverable generator, documentation, demo
+
+Total
+
+3.1.2 Reconciled Estimates
+
+Person-weeks
+
+4 6 3 6 8 4 3 4 8 4
+
+50
+
+The bottom-up total of 50 person-weeks (≈11.5 person-months) and COCOMO (≈15.7 person-months) are blended 75:25, giving ≈12.5 person-months, rounded to 12 personmonths (52 person-weeks) — consistent with four members over 13 weeks. Non-labour budget: LLM API INR 20,000 (per-run cap 1.5M tokens); optional cloud GPU for the synthetic generator INR 10,000. Figures will be revised after the Week-1 token-cost benchmark.
+
+3.2 RISK MANAGEMENT
+
+3.2.1 Risk Identification
+
+The identified risks are listed in Table 3.2.
+
+3.2.2 Risk Analysis
+
+Table 3.2: Risk Analysis (P = Probability, I = Impact; L/M/H)
+
+ID Risk	P I
+
+R1 Targeted verification tests are poorly matched to the approach, or synthetic	M H
+
+data loses dependencies
+
+R2 Critic or verification module produces false alarms or misses leakage	M H
+
+R3 LLM API cost exceeds budget	M M
+
+R4 Discovery returns irrelevant or access-restricted papers and datasets	M M
+
+R5 Benchmark tasks are unrealistic, making the verification catch-rate weak	L H
+
+R6 LLM non-determinism harms reproducibility	H M
+
+R7 Schedule slip in the verification component	M M
+
+R8 Novelty overlaps with HypoForge [13]	L M
+
+3.2.3 Overview of Risk Mitigation, Monitoring, Management
+
+R1: Verification checks validated on benchmark datasets (Section 5.1.4) before integration; Gaussian copula fallback ready for synthetic data. R2: Critic and verification tested on known-leaky and known-clean results; precision/recall measured before trust. R3: Token cost measured in Week 1 and enforced by budget B. R4: Licensing and relevance checks filter candidates; the client may supply a dataset manually. R5: Traps generated by programmatic seeding with known ground truth. R6: Fixed seeds, temperature control and logged prompts. R7: Verification engine started Week 3 and tracked weekly. R8: One-paragraph contribution delta per novelty. All risks reviewed weekly; each has an assigned owner.
+
+3.3 PROJECT SCHEDULE
+
+3.3.1 Project Task Set
+
+The task set is T1–T10 in Table 3.1, following an incremental task-set model [29]. Each task ends with a unit-tested module and a trace-schema-conformant output.
+
+3.3.2 Task Network
+
+Figure 3.1 shows the dependencies between tasks.
+
+T7
+
+T2
+
+T9
+
+T4	T8
+
+T10
+
+T1
+
+T6
+
+T3
+
+T5
+
+Figure 3.1: Task Network
+
+3.3.3 Timeline Chart
+
+5
+
+6
+
+Week 1
+T1 Requirements and benchmarks
+
+9 10 11 12 13
+
+3
+
+8
+
+7
+
+2
+
+4
+
+T2 Trace and preregistration
+T3 Literature and dataset discovery
+
+T4 Selection and experiments
+
+T5 Targeted verification
+T6 Critic and oversight
+
+T7 Model routing
+T8 Decision and stopping
+T9 Integration and evaluation
+
+T10 Deliverable and demo
+
+Figure 3.2: Timeline Chart (13-week development window)
+
+3.4 TEAM ORGANIZATION
+
+3.4.1 Team Structure
+
+Member 1: task intake, literature and dataset discovery, and preregistration. Member 2: approach selection, experimentation engine and baselines. Member 3: targeted verification engine and model router. Member 4: critic, decision agent and deliverable generator. All members contribute to the benchmark suite, integration and documentation.
+
+3.4.2 Management Reporting and Communication
+
+Weekly review meeting with the guide, preceded by a written progress report (completed, planned, blockers, risks). Code in a shared Git repository with issue tracking; fortnightly working demonstrations; threshold and schema decisions recorded in a design log.
+
+4. SOFTWARE REQUIREMENTS SPECIFICATION
+
+4.1 INTRODUCTION
+
+4.1.1 Project Scope
+
+The system is a Task-Driven R&D Agent that autonomously resolves a client’s highlevel technical requirement through a nine-stage workflow: client task intake, literature and dataset discovery, approach selection, preregistration and planning, implementation and experimentation, independent verification, critic and human oversight, final evaluation and recommendation, and client deliverable generation. The orchestration layer is domain-independent; the initial implementation covers tabular supervised learning and computer vision. The system does not require the client to specify an algorithm, provide a dataset or know which research papers are relevant.
+
+4.1.2 Use Cases and Characteristics
+
+The primary user is the Client (submits a technical requirement with constraints, approves or redirects decisions at human oversight checkpoints, reads the final recommendation and deliverable). The secondary user is the Reviewer/Auditor (inspects preregistration records, verification verdicts and the complete audit trail — see Figure 5.5). Key characteristics: determinism under fixed seeds, immutability of the preregistration after commitment, full traceability of every decision from requirement to recommendation, and the ability for the critic and human reviewer to intervene at any stage rather than only at the end.
+
+4.1.3 Assumptions and Dependencies
+
+Datasets discovered by the system are assumed to be publicly accessible or licensed for the client’s use; licensing and access restrictions are checked before use. For the tabular domain, datasets are assumed to be at most 50,000 rows and 100 columns. Dependencies: LLM provider API, a literature search API or retrieval component, Python scientific and ML libraries, a tabular generative modelling library, an experiment tracking system (MLflow), and LangGraph for workflow orchestration. Thresholds (Table 5.3) are initial values to be tuned empirically.
+
+4.2 FUNCTIONAL REQUIREMENTS
+
+FR-1 (Client Task Intake). Accept a natural-language technical requirement together with constraints on performance, hardware, cost and deployment; extract functional requirements, evaluation criteria and experiment budget; store a task record.
+
+FR-2(LiteratureandDatasetDiscovery). Searchforrelevantresearchpapersandexisting approaches; extract implementable methodologies and experimental configurations; discover publicly available datasets; evaluate dataset suitability, quality and licensing; identify limitations in existing approaches; flag datasets with access restrictions without proceeding.
+
+FR-3 (Approach Selection). Identify candidate approaches from the literature; compare their suitability against the client’s constraints; select multiple candidate approaches for experimentation; record the selection rationale.
+
+FR-4(PreregistrationandPlanning). Commitanimmutable, timestamped, hash-chained preregistration record before any confirmatory experiment; the record shall include the hypothesis, evaluationmetrics, acceptanceandfalsificationcriteria, permittedapproaches, and experiment budget. Subsequent changes are recorded only as flagged deviation records; the original preregistration is not modified.
+
+FR-5 (Implementation and Experimentation). Implement the pre-registered candidate approaches; execute experiments using fixed seeds and cross-validation; compare performance against the client’s requirement; record results and execution details.
+
+FR-6 (Promising-Result Gate). Apply the gate of Equation (5.1); pass failed results to the decision agent as documented non-results.
+
+FR-7 (Independent Verification). Select and apply targeted adversarial checks based on the assumptions and potential weaknesses of the chosen approach; checks shall include leakage detection, invalid split detection, shortcut learning, distribution shift, subgroup performance evaluation, noise sensitivity and reproducibility testing.
+
+FR-8 (Critic and Human Oversight). An independent critic agent shall challenge dataset selection rationale, approach selection, experimental fairness and the support of conclusions; the human reviewer shall be able to approve, reject or redirect decisions at any stage of the workflow, not only at the final step.
+
+FR-9 (Cost-Aware Task Execution). Route subtasks to specialised or open-weight models based on their complexity; reserve stronger models only for tasks that require them; apply a stopping rule (Equation 5.3) that halts experimentation when marginal gain falls
+
+below a cost-justified threshold.
+
+FR-10 (Trace and Audit). Log every artifact (requirement, literature selection, approach rationale, preregistration, experimental results, verification verdicts, critic flags, human decisions) as append-only, hash-chained records; the audit trail shall be sufficient for an independent reviewer to verify the complete chain of reasoning from requirement to recommendation.
+
+FR-11 (Client Deliverable). Generate the final deliverable comprising the recommended solution, its executable implementation, dataset sources and licensing information, experimental comparisons, verification results, known limitations and the complete audit trail.
+
+FR-12 (Evaluation Harness). Run the proposed system against a conventional agent baseline and a preregistration-only baseline on controlled benchmark tasks with known failure conditions; report protocol integrity, verification catch-rate, false acceptance rate, reproducibility and cost per completed task.
+
+4.3 EXTERNAL INTERFACE REQUIREMENTS
+
+User (4.3.1): A CLI/TUI (Typer+Rich or Textual) for interactive, agent-driven workflow execution and a lightweight dashboard for browsing the trace, verification verdicts and the final client deliverable. Hardware (4.3.2): No specialised hardware required for the tabular domain; GPU required for computer-vision experiments; Ollama-compatible hardware for running open-weight models locally. Software (4.3.3): HTTPS client for the LLM provider API, a literature search API, a dataset repository client (CSV/OpenML), ML libraries, LangGraph for workflow orchestration, MLflow for experiment tracking, and file system with SQLite for the trace store. Communication (4.3.4): HTTPS (TLS) to the LLM provider and literature/dataset APIs; all other communication is local.
+
+4.4 NONFUNCTIONAL REQUIREMENTS
+
+Performance (4.4.1): Literature and dataset discovery ≤10 min; preregistration commitment ≤2 min; complete tabular workflow ≤2 h under a 1.5M-token budget; computervision experiments may require additional GPU time within a separately configured budget. Safety (4.4.2): LLM-generated code executes in a sandbox with CPU, memory and time limits; no network or destructive file access; discovered datasets flagged with licensing restrictions are not used without explicit client approval. Security (4.4.3): API keys in environment variables; no personal data processed; preregistration registry is appendonly after commitment; trace integrity verifiable by SHA-256 hash chain recomputation.
+
+4.5 SYSTEM REQUIREMENTS
+
+Database (4.5.1): Reasoning trace stored as hash-chained JSONL files with a SQLite index (entities in Section 5.3); MLflow tracking server for experiment runs, metrics and artifacts. Software (4.5.2): Python 3.11 on Linux or Windows; LangGraph for workflow orchestration; LangChain for LLM and tool integrations; Ollama for local open-weight model execution; scikit-learn [30]; XGBoost [31]; PyTorch; SHAP for explainability; SDV for synthetic tabular data generation; conformal-prediction library; Pydantic for structured agent outputs; Git; LLM API. Hardware (4.5.3): 8-core CPU, 32 GB RAM, 100 GB storage; 8–12 GB GPU required for computer-vision experiments and optional for the tabular domain.
+
+4.6 ANALYSIS MODELS: SDLC MODEL TO BE APPLIED
+
+An iterative incremental model is applied (Figure 4.1): each increment adds one pipeline component, tested in isolation before integration. This suits the high-risk, researchoriented components whose behaviour must be validated early.
+
+next increment
+
+Plan and	Implement
+
+Test and Evaluate
+
+Design
+
+Requirements	Increment
+
+Figure 4.1: Iterative Incremental SDLC Model
+
+5. SYSTEM DESIGN
+
+5.1 SYSTEM ARCHITECTURE
+
+5.1.1 Alternative Approaches Considered
+
+Two alternatives to the proposed design were analysed.
+
+Approach A: Hierarchical Bayesian experimental-design agent. A posterior over competing hypotheses drives each experiment choice to maximise expected information gain (EIG). Stopping is principled (posterior collapse) and competing hypotheses are handled naturally. However, EIG estimation is computationally expensive, the trace is hard to make human-readable, priors are subjective for arbitrary task domains, and the approach exceeds the available timeline.
+
+Approach B: Tournament / red-team framework. A generator pool proposes candidate solutions; a red-team pool attempts to falsify them; a solution advances only if it survives N rounds. Structurally strong falsification and a natural survival-rate metric are positives, but the approach is costly, prone to adversarial collapse, and overlaps with HypoForge [13], making novelty hard to claim.
+
+5.1.2 Selected Approach
+
+The selected design is a nine-stage Task-Driven R&D workflow with preregistrationenforced verification and cost-aware model routing — the only candidate combining client task intake, autonomous literature and dataset discovery, approach selection, enforcedpreregistration, targetedadversarialverification, continuouscriticandhumanoversight, and cost-aware stopping in one coherent, auditable loop, implementable within the planned timeline. Table 5.1 compares the three designs.
+
+5.1.3 Architectural Refinements Adopted
+
+AdesignreviewproducedsevendecisionsincorporatedinFigure5.1: (D1)REFINE/PIVOT returnstotheResearchManagerforgoalre-evaluation; (D2)pivotsre-triggeralightweight literature and dataset re-evaluation; (D3) a rejection path from preregistration handles non-conforming experimental plans; (D4) the “Promising?” gate is quantitative and its “No” branch goes to the Decision Agent as a documented non-result; (D5) verification output (leakage, robustness, reproducibility verdicts) is part of the Final Evidence Package; (D6) the critic and human reviewer can intervene at any critical stage, not only before
+
+the final report; (D7) the Experimentation Engine is strictly guarded by the pre-registered plan and may not silently alter evaluation criteria after seeing results.
+
+Table 5.1: Comparison of Candidate Architectures
+
+A: Bayesian EIG	B: Red-team	Selected
+
+Criterion
+
+tournament
+
+User-specified	User-specified	Client’s technical
+
+Input
+
+hypothesis	hypothesis	requirement
+
+Task intake
+
+None	None	Literature and dataset discovery
+
+Stopping
+
+Posterior collapse	Survival of N rounds	Cost-aware, approach-targeted
+
+Trace readability Low	Medium	High (structured records)
+
+High (EIG)	High (many agents)	Moderate (specialised routing)
+
+Compute cost
+
+Feasibility in
+plan
+
+Low	Medium	High
+
+Novelty position Weak vs. Bayesian	Weak vs. HypoForge	Strong (combined
+
+optimisation	system)
+
+5.1.4 Operational Definitions of Key Decision Points
+
+The following definitions fix the thresholds on which the verification claims depend. Initial values are listed in Table 5.3.
+
+Pre-flightwell-posedness. Learnabilityofthetargetistestedstatisticallywithalabelpermutation test [32]. The cross-validated score is compared with its permutation null, and the problem is declared ill-posed if p ≥ 0.05. A mutual-information baseline additionally flags features that are suspiciously predictive (possible leakage).
+
+Promising-result gate. A result is promising if the gain from the hypothesised feature set exceeds a minimum effect and its paired-bootstrap confidence interval [33] excludes zero:
+
+∆AUC = AUC(M F∪{x} )−AUC(MF ) ≥ δ,
+
+CI 95 (∆AUC) > 0.
+
+(5.1)
+
+−
+
+Synthetic dataset validity and stress-test acceptance. A synthetic dataset D ˜ is usable only if the mean column-wise Kolmogorov–Smirnov statistic is at most 0.10, the mean absolute difference of pairwise mutual information is at most 0.05, and the mean
+
+absolute difference of pairwise correlations is at most 0.05. A finding survives stresstesting if on all K valid variants
+
+(	(k) )
+
+max AUCreal −AUCsyn ≤ τ.	(5.2)
+
+k≤K
+
+Cost-aware stopping. Let ∆t be the marginal gain of cycle t, ˆtg = γ∆t +(1−γ)gt−1ˆ its smoothed estimate, ˆtc the predicted cost of the next cycle (in 10 5 tokens) and Ct the cumulative cost. The agent stops when
+
+ˆtg < ε ∨ ˆtg /ctˆ < λ ∨ Ct ≥ B ∨ t ≥ T max,	(5.3)
+
+Client: Technical Requirement + Constraints
+
+1. Client Task Intake
+(Research Manager / Planner)
+
+2. Literature and Dataset Discovery
+(papers, datasets, licensing check)
+
+3. Approach Selection
+(candidate approaches, rationale)
+
+reject
+
+4. Preregistration and Planning
+(immutable protocol, metrics, budget)
+
+5. Implementation and Experimentation
+(constrained by the locked plan)
+
+No
+
+Promising?
+
+Yes
+
+6. Independent Verification
+(leakage, shift, subgroups, reproducibility)
+
+7. Critic and Human Oversight
+Decision / Stopping Agent
+(cost-aware, model routing)
+
+refine/pivot
+
+STOP
+
+8. Final Evaluation and Recommendation
+
+9. Client Deliverable and Audit Trail
+Figure 5.1: System Architecture
+
+Solid arrows denote control/data flow; side loops denote reject, refine/pivot and non-promising paths. The
+
+critic and the human reviewer may intervene at any stage (not drawn).
+
+and the report must state the economic justification. A critical skeptic flag or a failed retention test forces REFINE or PIVOT rather than STOP.
+
+Conformal prediction. Split conformal prediction [26, 27] is used with 20% of training data as calibration set. With score s(x,y) = 1− ˆ(yp | x) and q ˆ the ⌈(n+1)(1−α)⌉/n empirical quantile of calibration scores, the prediction set is Γ(x) = {y : s(x,y) ≤ ˆ}.q Empirical coverage and mean set size are reported in the Final Evidence.
+
+Pre-registration schema. The locked record contains the fields in Table 5.2.
+
+Table 5.2: Pre-registration Record Schema
+
+Field	Content
+
+run_id, timestamp_utc Unique run identifier and commit time
+
+dataset_hash	SHA-256 of the dataset and split definition
+
+hypothesis, rationale Falsifiable statement and causal/domain reason
+
+prediction	Expected direction and minimum effect size
+
+assumptions,	Conditions under which the hypothesis is rejected
+
+falsifiers
+
+permitted_models,	Allowed models and candidate features with rationale
+
+features
+
+metric, thresholds	Metric and δ,τ,K,α,ε,λ,B
+
+seed	Random seed
+
+prev_hash,	Hash chain linking records for tamper evidence
+
+record_hash
+
+Table 5.3: Initial Parameter Values (to be tuned in Semester II)
+
+Symbol Value	Meaning
+
+δ
+τ
+K
+α
+ε
+λ
+γ
+B, T max
+
+0.02	Minimum AUC gain
+
+0.05	Maximum drop on synthetic data
+
+3	Number of synthetic variants
+
+0.10	Conformal miscoverage level
+
+0.005	Minimum worthwhile marginal gain
+
+0.002	Minimum gain per 10 5 tokens
+
+0.5	Smoothing factor
+
+1.5M tokens, 8 cycles Run budget and iteration limit
+
+5.1.5 Illustrative Execution Scenario
+
+Table 5.4 shows how the system processes the requirement “develop a lightweight Facial Expression Recognition model that can run on a mobile device with low latency and small model size” (values are illustrative).
+
+Table 5.4: Illustrative End-to-End Example (FER Use Case)
+
+Stage	Output
+
+Client requirement Lightweight FER model; ≤10 MB, ≤50 ms latency, no cloud
+
+dependency.
+
+Literature
+discovery
+Dataset discovery
+
+Identifies MobileNet, EfficientNet, knowledge distillation and quantization approaches.
+
+Finds RAF-DB and AffectNet; checks licensing; flags datasets with access restrictions.
+
+Approach selection Selects MobileNet-v3, EfficientNet-B0 and a distilled ResNet as
+
+candidates; records rationale.
+
+Preregistration	Locks metrics (accuracy, model size, latency), acceptance thresholds and experiment budget.
+
+Experimentation	Trains three candidates; Model A: 91% / 25 MB / 85 ms; Model B: 89% / 8 MB / 32 ms; Model C: 93% / 45 MB / 120 ms.
+
+Verification	Leakage: none; unseen subjects: pass; lighting variation: Model B degrades <3%; reproducibility: pass.
+
+Critic	Challenges why Model C was not selected; agent confirms it violates both deployment constraints.
+
+Human oversight	Client approves recommendation at final checkpoint.
+
+Recommendation	Model B selected; satisfies deployment constraints; Model C excluded despite higher accuracy due to constraint violations.
+
+5.2 DATA FLOW DIAGRAMS
+
+LLM Provider
+
+prompts
+
+responses
+
+requirement,
+constraints, budget
+
+0.0	records
+
+D1 Reasoning Trace Store
+
+Client	Task-Driven
+
+recommendation, deliverable	R&D Agent
+
+hashes
+
+tabular data
+
+Dataset Repository
+Figure 5.2: DFD Level – 0
+
+D1 Literature and Dataset Store
+
+requirement
+
+candidates 2.0 Approach Selection locked plan 3.0 Implementation &
+
+1.0 Literature &
+
+Dataset Discovery	and Preregistration	Experimentation
+
+Client	refine/redirect	results
+
+decision
+
+verdicts	4.0 Independent
+
+5.0 Critic &
+
+6.0 Decision and
+
+Client Deliverable	Human Oversight	Verification
+
+deliverable
+
+D2 Preregistration Registry and Reasoning Trace Log
+
+Figure 5.3: DFD Level – 1
+
+Processes 1.0–3.0 also append their records to D2 (arrows omitted for clarity).
+
+5.3 ENTITY RELATIONSHIP DIAGRAMS
+
+Figure 5.4 shows the entities of the reasoning-trace store and their relationships.
+
+ResearchRun
+run_id (PK)
+task_id (FK)
+budget, status
+
+ClientTask
+
+task_id (PK)	1:N	1:1
+
+requirement, constraints
+
+1:N	1:N	1:N
+
+Candidate
+cand_id (PK)
+run_id (FK)
+
+Preregistration prereg_id (PK) run_id (FK) protocol, record_hash
+
+approach, source, dataset,
+licence
+
+1:N	1:N
+
+Experiment
+exp_id (PK)
+prereg_id (FK), cand_id
+(FK)
+model, metrics, cost
+
+Verification
+verif_id (PK)
+exp_id (FK)
+checks, verdict
+
+1:N	1:1
+
+Figure 5.4: ER Diagram
+
+5.4 UML DIAGRAMS
+
+Task-Driven R&D Agent
+
+Submit Techni-	Inspect Verifi-
+
+cal Requirement	cation Results
+
+Configure Con-	Review Preregistra-
+
+straints and Budget	tion and Deviations
+
+Approve or Redirect at Checkpoints
+
+Client	Verify Trace Integrity
+
+Receive Recommended Solution
+
+Export Audit Trail
+
+Figure 5.5: Use Case Diagram
+
+Deliverable
+deliverable_id (PK)
+run_id (FK)
+solution, audit_ref
+
+Decision
+decision_id (PK)
+run_id (FK)
+action, justification
+
+N:1
+
+CritiqueReport
+critique_id (PK)
+verif_id (FK)
+flags, human_action
+
+Reviewer / Auditor
+
+ExperimentationEngine	ResearchManager	TraceLogger
+
+plan_guard	task, plan, budget, state	hash_chain
+
++run(plan)	+orchestrate()	+append(record)
+
++gate()	+replan()	+verify()
+
+DiscoveryAgent
+papers, datasets, licences
++searchLiterature()
++findDatasets()
+
+ApproachSelector	CriticAgent	DecisionAgent
+
+candidates, rationale	flags	g_hat, cost
+
++select()	+challenge()	+decide()
+
+PreregistrationRegistry	VerificationEngine
+
+ModelRouter model_pool, costs +route(subtask)
+
+records, deviations	checks, verdicts
+
++commit()	+selectChecks()
+
++recordDeviation()	+run()
+
+Figure 5.6: Class Diagram
+
+Discovery
+
+Selector	Registry
+
+Experi-ment
+
+Manager
+
+Client
+
+Verifier
+
+Critic
+
+requirement
+
+discover
+
+papers, data
+
+select
+
+register
+
+hash
+
+run plan
+
+if promising
+
+verdicts
+
+critique
+
+deliverable
+
+Figure 5.7: Sequence Diagram
+
+reject
+
+Discovery
+
+Selecting
+
+Registered
+
+Experimenting
+
+Intake
+
+refine/pivot	promising
+
+Deciding	Reviewing	Verifying
+
+stop
+
+Delivering
+
+Figure 5.8: State Machine Diagram
+
+A non-promising result passes directly from Experimenting to Deciding (transition omitted for clarity).
+
+Client Workstation / Institute Server
+
+LLM
+
+Orchestrator (LangGraph)	Provider API
+
+(Research Manager and agents)
+
+Literature Search API
+
+MLflow	Experiment
+
+Trace Store
+(JSONL
++ SQLite)
+
+Local Models
+
+Tracking	Sandbox
+
+(Ollama)	Dataset Repository (CSV / OpenML)
+
+(runs)	(ML, SDV)
+
+Figure 5.9: Deployment Diagram
+
+6. OTHER SPECIFICATION
+
+6.1 ADVANTAGES
+
+• The client does not need to know which algorithm to use, which papers are relevant or which datasets are available; they simply describe the technical requirement.
+
+• Experimental commitments are locked before confirmatory execution, preventing post-hoc rationalisation and silent metric changes after seeing results.
+
+• Adversarialverificationistargetedtotheassumptionsofthechosenapproachrather than applying generic tests, making it more effective at detecting approach-specific failures.
+
+• The critic and human reviewer can intervene at any stage of the workflow, making the system human-supervised rather than blindly autonomous.
+
+• Specialised model routing reduces inference cost by reserving stronger models only for tasks that require them.
+
+• The complete audit trail from requirement to recommendation enables an independent reviewer to verify that the recommended solution was selected through evidence-backed reasoning.
+
+6.2 LIMITATIONS
+
+• Initialimplementationcoverstabularsupervisedlearningandcomputervision; NLP and time-series domains are extensions and are not part of the initial prototype.
+
+• Literature discovery quality depends on the coverage of the search API used; gaps in indexed literature may cause relevant approaches to be missed.
+
+• Dataset discovery is limited to publicly available datasets; proprietary or accessrestricted datasets require manual provision by the client.
+
+• Verification quality depends on the targeted test selection logic; assumptions not covered by the chosen tests may remain undetected.
+
+• LLM non-determinism may affect the reproducibility of literature discovery and approach selection decisions even under fixed seeds; thresholds are heuristic.
+
+• Hash-chain immutability of the preregistration does not protect against a malicious operator with full system access.
+
+6.3 APPLICATIONS
+
+• Industry R&D delegation: companies can provide a technical requirement and receive an implemented, verified solution without assigning dedicated researchers and engineers to each new problem.
+
+• On-device and edge ML: the concrete FER use case demonstrates the system’s ability to respect hardware constraints (model size, latency) as first-class evaluation criteria alongside accuracy.
+
+• Auditable AutoML for regulated domains: the complete audit trail supports accountability requirements in healthcare, finance and social-science applications.
+
+• Research methodology benchmark: the system provides a controlled setting for studying the impact of preregistration enforcement and targeted verification on ML research integrity.
+
+7. CONCLUSIONS AND FUTURE WORK
+
+This preliminary report presented a Task-Driven R&D Agent that transforms a client’s high-level technical requirement into an experimentally evaluated, independently verified and evidence-backed solution. The system departs from prior hypothesis-oriented agents by autonomously discovering literature and datasets, selecting approaches from existing research, enforcing an immutable experimental protocol before any confirmatory run, applying targeted adversarial verification, and routing subtasks to specialised or openweight models to reduce inference cost. Continuous critic and human oversight operate throughout the nine-stage workflow. Two alternatives (Bayesian EIG agent, tournament red-team) were rejected on feasibility and novelty grounds. A design review added seven refinements with operational definitions for all key decision points. The report establishes requirements, project plan, system design and a feasibility analysis (Appendix A).
+
+Thethreeresearchcontributions—preregistration-enforcedprotocolintegrity, approachtargeted adversarial verification, and cost-aware model routing — are evaluated against a conventional agent baseline and a preregistration-only baseline on measurable metrics including protocol integrity, verification catch-rate, false acceptance rate and cost per completed task.
+
+Semester II will implement the modules, validate the literature discovery and verification components in isolation, build the benchmark task suite with known failure conditions, and conduct the three-configuration evaluation. Future extensions include NLP and time-series domain adapters, multi-table relational data, a compression-based overfitting diagnostic [15], cross-run learning, and a richer human-in-the-loop review interface.
+
+APPENDIX A: PROBLEM STATEMENT FEASIBILITY
+
+ASSESSMENT
+
+A.1 FORMULATION
+
+Let X be the set of m candidate features, each with a stated rationale. A finding is a feature subset F ⊆ X with |F| ≤ k. The acceptance predicate is
+
+Φ(F) = p∧g(F)∧s(F)∧q(F)∧u(F),
+
+where p = pre-registration validity (hash chain and plan conformity), g = promising gate (Eq. 5.1), s = stress retention (Eq. 5.2), q = absence of critical skeptic flags, u = conformal coverage condition.
+
+A.2 SATISFIABILITY ANALYSIS
+
+Φ is a conjunction of five Boolean unit clauses (CNF) and is satisfiable by setting all to true. For fixed F, each variable is computable in polynomial time: p in O(R) (hash recomputation); g in O(Bs) bootstraps; s in O(K) re-fits; u in one calibration pass. Verifying Φ(F) is therefore in P with cost O (Bs +K+1)Tfit .
+
+(	)
+
+A.3 COMPLEXITY CLASSIFICATION
+
+The decision problem “does F ⊆ X, |F| ≤ k exist such that Φ(F) holds?” is in NP (polynomial-size verifiable certificate). Sparse feature selection is NP-hard [34, ?]; the unrestricted formulation is therefore NP-complete type (proof sketch, not a full reduction). Theproposedsystemsidestepsexhaustivesearch: rationalegatinglimitscandidates tompre-registeredfeatures, andthebudget/iterationbounds(B, T max)giveO(T max m(Bs + K+1)Tfit ) work — polynomial. The system is a polynomial-time heuristic for this NPcomplete type problem and does not claim feature-set optimality.
+
+A.4 CONCLUSION
+
+The problem is well-formed and feasible: acceptance is efficiently verifiable, and the budget-bounded, rationale-gated search keeps the practical algorithm tractable.
+
+APPENDIX B: PLAGIARISM AND AI REPORT
+
+The Turnitin integrity overview pages (page 2 of each report) for the submitted document are reproduced below.
+
+Plagiarism (Similarity) Report
+
+Page 2 of 37 - Integrity Overview	Submission ID trn:oid:::1:3698269564
+
+12% Overall Similarity
+
+The combined total of all matches, including overlapping sources, for each database.
+
+Match Groups	Top Sources
+
+33 Not Cited or Quoted 12%	4%
+
+Internet sources
+
+Matches with neither in-text citation nor quotation marks
+
+Publications
+
+2%
+
+1 Missing Quotations 0%	10%
+
+Submitted works (Student Papers)
+
+Matches that are still very similar to source material
+
+0 Missing Citation 0%
+
+Matches that have quotation marks, but no in-text citation
+
+0 Cited and Quoted 0%
+
+Matches with in-text citation present, but no quotation marks
+
+Integrity Flags
+
+0 Integrity Flags for Review
+
+Our system's algorithms look deeply at a document for any inconsistencies that
+
+No suspicious text manipulations found.	would set it apart from a normal submission. If we notice something strange, we flag it for you to review.
+
+A Flag is not necessarily an indicator of a problem. However, we'd recommend you focus your attention there for further review.
+
+AI Writing Detection Report
+
+Page 2 of 35 – AI Overview	Submission ID
+
+trn:oid:::1:3698269564
+
+Disclaimer
+
+Our AI writing assessment is designed to help educators identify text that might be prepared by a generative AI tool. Our AI writing assessment may not always be accurate (it may misidentify writing that is likely human generated as AI generated and likely AI generated as human generated) so it should not be used as the sole basis for adverse actions against a student. It takes further scrutiny and human judgment in conjunction with an organization's application of its specific academic policies to determine whether any academic misconduct has occurred.
+
+Page 2 of 37 - Integrity Overview	Submission ID trn:oid:::1:3698269564
+
+Page 2 of 35 – AI Overview	Submission ID trn:oid:::1:3698269564
+
+A Survey of R&D Agents for Industry-Oriented ML
+
+Engineering with Preregistration, Verification, and Cost-Aware
+
+Execution
+
+Shivpratap Mithpalli, Harshit Pandhare, Ayush Bhagwatkar, Nupur Samrit, and Dr. Geetanjali Kale
+
+Dept. of Artificial Intelligence and Data Science
+SCTR’s Pune Institute of Computer Technology
+
+Pune, India
+
+Abstract—Autonomous machine learning agents have advanced tokens [15]. Verification, where it exists at all, is generic rather quickly. They can now search literature, generate code, train than targeted at the assumptions of the chosen approach. models, and write reports with minimal human guidance. How-
+
+A structural limitation underlies many of these problems.
+
+ever, they remain unreliable in industry settings. Most systems
+
+are hypothesis-oriented: the user must already know the goal Existing systems are hypothesis-oriented. The user must know and supply a dataset. Industry clients instead present high- what to investigate and must supply a dataset. Industry clients level technical requirements and expect a system to investigate, do not work this way. A company wants to solve a technical experiment, and deliver a verified solution. This survey reviews problem. It does not know which algorithm to use, which 26 papers and tools across six research threads relevant to
+
+papers to read, or which datasets to obtain. No surveyed
+
+autonomous R&D pipelines: (i) autonomous ML engineering
+
+agents, (ii) preregistration and protocol integrity, (iii) multi-agent system takes that kind of requirement as input and returns critique and verification, (iv) synthetic tabular data for stress- a verified, evidence-backed solution.
+
+testing, (v) feature engineering and leakage detection, and (vi)
+
+This survey examines the literature relevant to closing that uncertainty quantification and cost-aware stopping. We propose gap. It covers six research threads, synthesises their findings a taxonomy with four dimensions: task input mode, verification
+
+depth, protocol enforcement, and cost governance. We identify into a taxonomy, and identifies the open problems that a nexta persistent gap: no existing system combines client task intake, generation autonomous R&D system must address. autonomous dataset discovery, enforced preregistration covering
+
+the full experimental protocol, approach-targeted adversarial B. Scope and Survey Methodology verification, and cost-aware model routing in one auditable
+
+pipeline. Based on the survey, we outline the design requirements
+
+This survey covers autonomous ML and research agents, for a Task-Driven R&D Agent that addresses this gap. Open preregistration and protocol enforcement, multi-agent critique, research challenges and future directions are also discussed.
+
+Keywords—autonomous ML agents, survey, task-driven R&D, synthetic tabular data, feature engineering, leakage detection, preregistration, adversarial verification, cost-aware model rout- uncertainty quantification, and cost-aware stopping. It focuses
+
+ing, large language models, research integrity	on systems designed for or evaluated on ML engineering and scientific discovery tasks.
+
+I. INTRODUCTION	Search strategy. We searched arXiv (cs.AI, cs.LG, cs.CL),
+
+Semantic Scholar, and major venue proceedings (NeurIPS,
+
+A. Motivation	ICML, ICLR, ACL, KDD, AAAI) using the terms “au-
+
+Autonomous machine learning (ML) agents are now capable tonomous ML agent,” “LLM research agent,” “preregistration of completing non-trivial research tasks. On MLE-bench, a AI,” “automated scientific discovery,” “ML agent benchmark,” benchmark of 75 real Kaggle competitions, the best evaluated “leakage detection,” “conformal prediction agent,” and combiconfiguration achieves bronze-medal performance on only nations thereof. Citation chains from foundational papers were 16.9% of tasks [1]. That figure reveals a significant reliability also followed.
+
+gap. Understanding why the gap exists requires a structured
+
+Inclusion criteria. A paper was included if it (a) proposes,
+
+view of the literature.	evaluates, or formally analyses an autonomous agent per-
+
+Several failure modes have been documented. Agents fol- forming ML or scientific-discovery tasks, or (b) addresses lowing a linear hypothesis-testing routine [2], [3] can mistake a component relevant to one of the six research threads, a statistical artifact of one train-test split for a genuine pattern. published between 2018 and 2026. Papers focused solely on Automation exposes hidden pitfalls that do not appear in single-model training without an agentic loop were excluded. simpler workflows [4]. Budget awareness is poor: frontier Preprints were included where peer-reviewed versions were agents overspend on doomed trajectories, wasting 28–64% of unavailable, given the recency of the field.
+
+Coverage. The survey covers 26 works. Of these, 11 address protocol is locked before any confirmatory run and deviations autonomous agents directly. The remaining 15 address com- are separately recorded.
+
+ponents of preregistration, verification, synthetic data, leak-
+
+Dimension 4: Cost governance. (a) None: no cost tracking. age, uncertainty, and cost governance. Because no exhaustive (b) Budget cap: a hard token or compute limit. (c) Adaptive database search was conducted, the absence of a topic from routing: subtasks are dispatched to models scaled to their the reference set does not imply that it is unstudied in the complexity; a stopping rule accounts for marginal gain per
+
+broader literature.	unit cost.
+
+The taxonomy reveals the gap clearly. No existing system
+
+C. Contributions	occupies the final row across all four dimensions. Every
+
+This survey makes three contributions. First, it provides system either requires the user to supply a hypothesis or a structured review of six research threads relevant to au- dataset, lacks targeted verification, does not enforce a full tonomous R&D pipelines, with coverage of work up to mid- protocol, or has no adaptive cost governance.
+
+2026. Second, it introduces a four-dimensional taxonomy of	III. LITERATURE SURVEY
+
+autonomous ML agent systems. Third, it identifies the central
+research gap and outlines the design requirements for a task-
+
+This section reviews the 26 works covered by this survey.
+
+driven system that addresses it.	Table II presents research papers organised by research thread. Table III lists foundational tools, libraries, and datasets that
+
+II. BACKGROUND AND TAXONOMY	underpin the workflow components discussed. Cross-cutting observations follow the tables.
+
+A. From ML Pipelines to Agentic Loops
+
+Early ML automation focused on hyperparameter search and A. Research Papers
+neural architecture search. AutoML systems [27] optimised
+
+Claims are matched to the level of verification for each
+
+model configurations within a fixed task definition. The user source. Works whose full text was consulted are described still supplied the dataset and the evaluation metric. The agent’s from their stated results. For works where only the title,
+
+role was narrow.	abstract, and venue were available, only the principal contri-
+
+Large language models (LLMs) changed this. LLM-based bution is reported. This distinction is noted where it applies. agents can read instructions in natural language, write and
+
+execute code, query external APIs, and loop on their own
+outputs [2]. Research agents such as the AI Scientist [2],
+[3] extended this to full paper generation. This represents a
+qualitative shift in what the agent can be asked to do.
+
+The shift has exposed new failure modes. Agents operating in open-ended loops are susceptible to hypothesis drift,
+outcome-driven evaluation, and silent changes to metrics after
+results are observed. These failures are hard to detect because
+the full decision trace is rarely recorded. Reliability of ML
+agents [7] has accordingly emerged as a distinct research
+concern.
+
+B. A Taxonomy of Autonomous ML Agent Systems
+
+We propose a four-dimensional taxonomy for classifying
+systems in this space. The dimensions are defined below and
+summarised in Table I.
+
+Dimension 1: Task input mode. (a) Hypothesis-oriented: the
+user supplies a hypothesis and a dataset. (b) Goal-oriented: the
+user supplies a research goal; the system generates hypotheses.
+
+(c) Requirement-oriented: the user supplies a high-level technical requirement; the system discovers the problem structure,
+relevant literature, and suitable datasets.
+
+Dimension 2: Verification depth. (a) None: no independent
+verification step. (b) Generic: fixed stress tests applied to all
+tasks. (c) Targeted: checks selected based on the assumptions
+and known weaknesses of the chosen approach.
+
+Dimension 3: Protocol enforcement. (a) None: no protocol
+is recorded. (b) Partial: a hypothesis is recorded but metrics
+and acceptance criteria may change. (c) Full: the complete
+
+TABLE I: Taxonomy of Autonomous ML Agent Systems Across Four Dimensions
+
+System	Year	Task Input Mode
+
+Verification Depth Protocol	Cost Governance
+
+Enforcement
+
+AI Scientist [2]	2024	Goal-oriented
+
+None	None	None
+
+AI Scientist-v2 [3]	2025	Goal-oriented
+
+None	None	None
+
+MLE-bench agents [1] 2025	Hypothesis-oriented None	None	Budget cap
+
+Curie [8]	2025	Hypothesis-oriented Generic	Partial	None
+
+Agent Laboratory [9]	2025	Goal-oriented
+
+None	None	None
+
+HEP [10]	2026	Hypothesis-oriented None	Partial	None
+
+FirstResearch [11]	2026	Hypothesis-oriented None	Partial	None
+
+HypoForge [12]	2026	Goal-oriented
+
+Targeted	None	None
+
+Self-reinforcing [13]	2026	Goal-oriented
+
+Generic	None	None
+
+BAGEN [15]	2026	Hypothesis-oriented None	None	Adaptive routing
+
+Preregistration for	2026	Hypothesis-oriented None	Full (proposal)	None
+
+agents [6]
+
+Gap (no current	–	Requirement-
+
+Targeted	Full	Adaptive routing
+
+system)	oriented
+
+TABLE II: Literature Survey of Research Papers
+
+Research Problem and	Key Findings / Principal	Limitations and Scope
+
+Year Ref. Authors
+
+Thread
+
+Approach	Contribution	Notes
+
+2025 [1]
+
+Chan et al.
+
+Benchmarking ML	Best configuration achieves	Competitions set fixed task T1: Agents
+
+engineering agents on 75 bronze-medal level on 16.9% of definitions and supply
+
+real Kaggle competitions	tasks; reveals that success-rate	data; agents are not
+
+(MLE-bench); evaluating	metrics hide	required to discover
+
+end-to-end engineering	reasoning-consistency variation; datasets or problem
+
+capability across tabular,	agents fail systematically on	structure autonomously.
+
+vision, and NLP tasks.	certain task classes.
+
+Lu et al.
+
+End-to-end autonomous	Demonstrates a system that	Goal-oriented; user does
+
+2024 [2]
+
+T1: Agents
+
+scientific discovery:	completes the idea-to-paper cycle not supply a hypothesis but
+
+hypothesis generation,	with no human intervention;	does define the research
+
+experiment	generates novel research	area; no dataset discovery;
+
+implementation, and	manuscripts in targeted ML	no locked experimental
+
+manuscript writing in one sub-fields.	protocol; no verification
+
+LLM pipeline (AI	step.
+
+Scientist).
+
+2025 [3]
+
+Yamada et al.
+
+Extension of the AI	Achieves workshop submission Same structural limitations T1: Agents
+
+Scientist to	quality; represents the current	as [2]: no client task
+
+workshop-quality output	frontier of automated paper	intake, no dataset
+
+(AI Scientist-v2); improved generation; inherits the linear	discovery, no
+
+experiment quality and	hypothesis-testing architecture of preregistration, no targeted
+
+writing.	its predecessor.	verification.
+
+2025 [4]
+
+Analysis of hidden failure Documents how pipelines	Study is focused on pitfalls T1: Agents
+
+(Anon.)
+
+modes in AI Scientist-style optimising a reported metric can of existing systems; does automation pipelines;
+
+silently shift the metric definition not propose a corrective
+
+systematic study of pitfalls when the original target is hard architecture. that emerge at higher
+
+to improve; failure is
+
+automation depth.
+
+undetectable from the final report
+without a locked protocol.
+Human-AI collaboration
+substantially improves output
+human researchers (Agent quality over fully autonomous
+Laboratory); human-AI
+
+2025 [9]
+
+Schmidgall et al.
+
+LLM agents as research
+assistants augmenting
+
+Treats human input as a quality signal rather than an integrity gate; does not runs; motivates human oversight enforce protocol
+
+T1: Agents
+
+collaboration study across as a permanent workflow feature commitments between scientific tasks.
+
+rather than an approval
+
+human interventions.
+
+checkpoint.
+
+2026 [7]
+
+Formal framework for ML Argues that success rate conflates Framework is theoretical; T1: Agents agent reliability;
+
+(Anon.)
+
+task difficulty with agent
+
+no implemented system is
+
+distinguishing reliability
+from task success rate.
+
+consistency; defines a reliable
+agent as one that produces the
+same reasoning trace and
+conclusion given the same
+inputs; introduces
+trace-consistency requirements.
+
+evaluated against the proposed definitions.
+
+Research Problem and	Key Findings / Principal	Limitations and Scope
+
+Year Ref. Authors
+
+Approach	Contribution	Notes
+
+2018 [5]
+
+Nosek et al.
+
+Empirical evidence for	Registering hypotheses and	Findings are from
+
+T2: Protocol
+
+preregistration in	analysis plans before data	human-subjects research;
+
+human-subjects research;	examination reduces	direct transfer to agentic
+
+analysis of replication rates outcome-driven reporting and	ML settings requires
+
+before and after the	improves replication rates;	additional empirical
+
+adoption of preregistration deviations from the	validation.
+
+norms in psychology.	pre-registered plan, when
+recorded, are detectable.
+
+2026 [6]
+
+Vaccaro et al.
+
+Proposal of a	Provides a structured template	Template is a proposal, not T2: Protocol
+
+preregistration template for covering hypothesis, dataset, and an implemented runtime
+
+AI-agent experiments;	primary metric; argues that	gate; does not cover
+
+presented at ICML 2026. preregistration norms should be acceptance thresholds,
+
+adopted for AI-agent research;	experiment budget, or the
+
+identifies p-hacking equivalents set of permitted
+
+in agentic loops.	approaches; deviations are not hash-chained.
+
+2025 [8]
+
+Rigorous automated
+
+Implements partial	Record is partial; metrics T2: Protocol
+
+(Anon.)
+
+scientific experimentation preregistration: hypothesis and	and acceptance thresholds
+
+with AI agents (Curie);
+recording of hypothesis
+and evaluation choices
+before execution.
+
+key evaluation choices are	can change after the record
+
+recorded; closer to protocol	is created; no
+
+enforcement than any other	cryptographic
+
+implemented system reviewed.	tamper-evidence.
+
+2026 [10] (Anon.)
+
+Auditable hypothesis-test- Makes each hypothesis-update	Covers hypothesis auditing T2: Protocol
+
+evidence-belief cycles for cycle a structured, auditable	only; does not lock
+
+LLM agents (Hypothesis
+
+object linking hypothesis,	metrics, acceptance
+
+Evolution Protocol, HEP). evidence, and updated belief;	criteria, or budget; does
+
+provides a record that a human not prevent silent changes
+
+reviewer can inspect.	to evaluation criteria after results are observed.
+
+2026 [11] (Anon.)
+
+Structured hypothesis
+certificates for LLM
+
+Issues a structured certificate	Addresses hypothesis
+
+T2: Protocol
+
+making the hypothesis	auditing; full protocol
+
+scientific discovery agents inspectable before any	enforcement (metrics,
+
+(FirstResearch); auditable experiment runs; designed to	thresholds, budget,
+
+question formation before support human review and	permitted approaches) is
+
+execution.	reproducibility.	outside scope.
+
+2026 [12] (Anon.)
+
+Adversarial	Generator pool proposes	Focuses on hypothesis
+
+T3: Critique
+
+generator-discriminator	hypotheses; discriminator pool	quality, not experimental
+
+architecture for hypothesis falsifies them; a hypothesis	integrity; does not check
+
+generation and testing	advances only if it survives	data leakage, distribution
+
+(HypoForge); scientific	challenge; builds a reusable skill shift, or reproducibility;
+
+skill learning across runs. library across experiments.	critic is applied at hypothesis generation only, not at arbitrary stages.
+
+2026 [13] (Anon.)
+
+Self-reinforcing	Notes that no prior system	Fabrication detection is not T3: Critique
+
+autonomous research with combines execution,	equivalent to targeted
+
+human-AI collaboration;	anti-fabrication verification, and verification; does not
+
+anti-fabrication verification cross-run learning; adds a	address leakage,
+
+across runs.	fabrication-detection component distribution shift, or checking claimed results against subgroup performance;
+
+execution logs.	critic scope is narrow.
+
+2026 [14] (Anon.)
+
+Compression-based
+diagnostic separating
+
+A model that has genuinely	Diagnostic is applied
+
+T3: Critique
+
+learned a pattern compresses the post-hoc; does not integrate
+
+genuine performance gains validation data; a model that has with a locked experimental from validation-set
+
+overfit to the validation set fails protocol or with a broader
+
+exploitation in ML
+research agents.
+
+to compress a held-out test set; verification pipeline. provides a model-agnostic
+
+overfitting signal without
+requiring a separate test set.
+Comprehensive survey of Inter-column dependencies are
+
+2025 [18] (Anon.)
+
+Survey covers generation T4: Synth.
+
+synthetic tabular data	consistently the hardest statistical methods; evaluation of
+
+Data
+
+generation methods;	property to preserve across all
+
+fitness for adversarial coverage of GANs, VAEs, generation families; benchmark stress-testing in agentic
+
+and diffusion-based	comparison across multiple
+
+settings is outside scope.
+
+approaches.	generators and datasets.
+
+Research Problem and	Key Findings / Principal	Limitations and Scope
+
+Year Ref. Authors
+
+Approach	Contribution	Notes
+
+2025 [16] (Anon.)
+
+LLM-generated synthetic	LLMs generate individual	Limited to LLM-based
+
+T4: Synth. Data
+
+tabular data with	columns plausibly but struggle to generation; does not
+
+inter-column logical	maintain joint distributions across evaluate fitness of
+
+relationship preservation	columns; inter-column logical
+
+generated data for
+
+(LLM-TabFlow).	relationships frequently violated. stress-testing in
+
+downstream ML pipelines.
+
+2025 [17] (Anon.)
+
+Diversity-aware tabular	LLM-based generators overfit to Findings are specific to
+
+T4: Synth. Data
+
+data generation via LLMs; prominent patterns, producing
+
+LLM-based generation;
+
+study of overfitting and	low-diversity outputs; fidelity on classical generators are not
+
+fidelity on minority	minority subgroups is low; both compared in this study.
+
+subgroups.	properties undermine the
+usefulness of synthetic data for
+stress-testing rare conditions.
+
+Study is specific to feature T5: Leakage
+
+2026 [19] (Anon.)
+
+Memory-augmented LLM LLM agents generate features
+
+multi-agent system for	reflecting surface form of column engineering; does not
+
+automated feature	names rather than statistical
+
+address downstream leakage or model selection.
+
+engineering on tabular data relationships; lack of
+
+(MALMAS).	learning-objective feedback
+means agents cannot adapt when
+a feature proves uninformative;
+restricted effective feature space.
+
+2025 [20] (Anon.)
+
+T5: Leakage
+
+LLM agent evaluation on LLM agents handle row-level
+cleaning distribution-level errors (missing values,
+
+Evaluation is on data-cleaning tasks only;
+
+errors in tabular ML	duplicates) reliably but struggle does not extend to
+
+datasets; ETH Zurich	with distribution-level errors
+
+pipeline-level leakage or verification of model conclusions.
+
+study.	(shifted column distributions,
+incorrect encodings, outlier
+contamination); motivates
+dedicated statistical checkers.
+
+Formal taxonomy of data Defines three leakage categories: Pre-LLM-agent era; does T5: Leakage
+
+2012 [21] Kaufman et al.
+
+leakage in machine	target leakage (features encoding not address the additional
+
+learning; identification of the label), temporal leakage
+
+leakage risks introduced by agentic preprocessing and automated dataset selection.
+
+detection and avoidance	(future information used to
+
+strategies.	predict the past), and dataset
+construction leakage (test
+samples used in preprocessing);
+each category requires a distinct
+detection strategy.
+
+T5: Leakage
+
+2026 [22] (Anon.)
+
+Position paper arguing that A model can achieve high
+predictive success is
+
+Position paper; does not provide an implemented
+
+held-out accuracy through
+
+insufficient evidence of a spurious correlations that do not detection mechanism. learnable mechanism in
+
+generalise; motivates a
+
+high-dimensional settings. well-posedness check before
+
+model training, especially in
+automated pipelines without
+human review of feature
+rationale.
+
+2026 [23] (Anon.)
+
+Taxonomy and empirical	Most UQ methods are designed Empirical evaluation is on T6: UQ &
+
+study of uncertainty	for single-model inference, not
+
+a limited set of agent configurations; cross-stage uncertainty propagation remains an open problem.
+
+Cost
+
+quantification (UQ)	multi-step agentic loops;
+
+methods for LLM agents; uncertainty compounds across
+
+evaluation protocol for	stages; no existing method
+
+agentic UQ.	propagates uncertainty reliably
+across all stages of an agentic
+loop.
+
+2026 [24] (Anon.)
+
+Theoretical foundations for Calibrated epistemic uncertainty Theoretical treatment; does T6: UQ & uncertainty quantification estimates are necessary for
+
+not provide an	Cost
+
+in LLM agents;
+distinguishing aleatoric
+
+reliable stopping decisions;
+provides formal grounding for
+
+implemented UQ method ready for deployment in
+
+from epistemic uncertainty. the distinction between reducible agentic pipelines.
+
+and irreducible uncertainty in
+agentic settings.
+
+2021 [25] Angelopoulos and Tutorial introduction to
+
+T6: UQ & Cost
+
+Conformal prediction provides
+
+Assumes exchangeability
+
+Bates	conformal prediction and finite-sample valid prediction sets between calibration and distribution-free
+
+without a parametric distribution test sets; in deployment
+
+uncertainty quantification. assumption; coverage guarantee this must be verified for
+
+holds for any model and any data each task domain. distribution given exchangeable
+
+calibration and test data.
+
+Year Ref. Authors	Research Problem and Key Findings / Principal	Limitations and Scope
+
+Approach	Contribution	Notes
+
+2005 [26] Vovk,	Foundational monograph Establishes the theoretical	Theoretical foundation;
+
+T6: UQ &
+
+Gammerman, and on algorithmic learning in framework for conformal	practical implementation Cost
+
+Shafer	a random world;
+theoretical basis for
+conformal prediction.
+
+prediction including transductive details are covered in later and inductive variants; provides works such as [25].
+
+the coverage proof underpinning
+all practical conformal methods.
+Empirical study of whether Frontier agents are not
+
+2026 [15] (Anon.)
+
+Study addresses stopping; T6: UQ & does not address
+
+LLM agents are	budget-aware by default; they
+
+Cost
+
+budget-aware (BAGEN); continue expensive trajectories subtask-level model
+
+analysis of token	when marginal gain is negligible; routing or the interaction
+
+expenditure on low-return a simple early-stop signal
+
+between cost governance and protocol enforcement.
+
+trajectories.	triggered by marginal-gain
+threshold saves 28–64% of
+tokens with minimal
+performance impact.
+
+B. Foundational Tools and Libraries	the full protocol. HEP [10] and FirstResearch [11] produce
+
+Table III lists established tools and libraries that underpin auditable hypothesis records but leave metrics and thresholds
+
+the workflow components discussed across the six threads.	open to change.
+
+Third, the verification works (Thread 3) address hypothesis
+
+TABLE III
+
+FOUNDATIONAL TOOLS, LIBRARIES, AND DATASETS	quality or result fabrication, not approach-level failure modes. HypoForge [12] challenges hypotheses before execution; it
+
+Relevance to This Survey	does not check for data leakage, distribution shift, or subgroup failure after experiments run. The compression diagnostic [14]
+
+Tool /
+Source
+LangGraph Workflow
+
+Role
+
+Manages stateful, branching, and
+
+orchestration looping agentic workflows; supports	catches validation-set exploitation but is applied post-hoc and
+
+checkpointing for protocol	is not connected to a locked protocol.
+
+enforcement.	Fourth, cost governance is treated as a secondary concern.
+
+scikit-learn ML training Reference implementation for
+[28]
+
+and evaluation cross-validation, permutation tests, and	BAGEN [15] is the only work to study stopping decisions
+
+metric calculation used in controlled	empirically. The interaction between cost governance and pro-
+
+experiments.	tocol enforcement, and the question of how to route subtasks
+
+XGBoost Gradient- [29]
+
+Representative tabular model; used as a	to models appropriate to their complexity, remain unaddressed
+
+boosted trees candidate approach in ML engineering
+
+benchmarks [1].	in the surveyed literature.
+
+MLflow
+
+Experiment
+tracking
+
+Stores run parameters, metrics, and
+
+artifacts; provides the audit substrate	IV. RESEARCH GAPS
+
+for experiment records.	The following gaps reflect open questions within the scope
+
+Ollama
+
+Local
+
+Enables on-premise model execution;
+
+open-weight relevant	of the surveyed works.
+
+to cost-aware routing away
+
+from expensive frontier APIs.	Gap 1: No requirement-oriented intake. Every surveyed
+
+models
+Feature
+attribution
+
+Explains model behaviour; used in	system requires the user to formulate the problem at the
+
+SHAP
+
+verification to check whether a model	level of a hypothesis, research goal, or dataset. No system
+
+relies on expected features.
+
+Provides publicly accessible benchmark	accepts a high-level technical requirement from a client and
+
+OpenML Dataset
+
+datasets with standardised metadata for	determines the relevant literature, candidate approaches, and
+
+repository
+
+automated discovery.	suitable datasets autonomously.
+
+Hyperparameter Pre-LLM baseline for comparison;
+optimisation shows the narrower scope of pipeline
+
+AutoML
+[27]
+
+Gap 2: Absence of autonomous dataset discovery. Dataset
+
+optimisation without agentic reasoning.	discovery, where present, is assumed or provided by the user. No system checks dataset licensing, evaluates suitability
+
+C. Cross-Cutting Observations	against hardware and deployment constraints, or compares
+
+Four patterns emerge across Table II and III.	multiple candidate datasets before selecting one.
+
+First, the autonomous-agent works (Thread 1) share a
+
+Gap 3: Partial protocol enforcement only. Works in Thread structural assumption: the task is formulated for the system, 2 establish the case for preregistration but do not implement it not by it. MLE-bench [1] supplies competition tasks. The AI as an enforced, tamper-evident runtime gate covering the full Scientist [2], [3] is given a research domain. Agent Laboratory experimental protocol. Metrics, acceptance thresholds, and the [9] is given a research goal by the human collaborator. None set of permitted approaches can all change after partial records of these systems accepts a client’s technical requirement and are written.
+
+determines the problem structure autonomously.	Gap 4: Verification is not targeted at approach assumptions.
+
+Second, the protocol-integrity works (Thread 2) converge Verification works (Thread 3) challenge hypothesis quality or on the same limitation: recorded commitments are partial. The detect result fabrication. None selects verification checks based ICML 2026 preregistration template [6] is a proposal without on the documented assumptions and known failure modes an implemented gate. Curie [8] records a hypothesis but not of the chosen approach (e.g., leakage for gradient boosting,
+
+distribution shift for deep vision models, temporal leakage for
+
+Approach-targeted verification mapping. A mapping from
+
+forecasting).	approach type to the set of relevant verification checks is
+
+Gap 5: No joint analysis of synthetic data validity and needed. For a gradient-boosted classifier, target leakage and stress-test reliability. The synthetic data literature (Thread 4) split validity are critical. For a deep vision model, distribution documents generation quality. The leakage literature (Thread shift and subgroup failure matter more. This mapping is
+
+5) documents detection strategies. Neither connects the two: currently implicit in the expertise of the human researcher and there is no principled procedure for validating a synthetic has not been codified.
+
+variant before using it as a stress-test condition.	Cost-quality trade-offs in model routing. When is it safe
+
+Gap 6: Cost governance is disconnected from protocol to use a smaller or open-weight model for a subtask, and integrity. BAGEN [15] addresses stopping. No work addresses how much quality is lost? A principled characterisation of task subtask-level model routing, and no work studies the interac- complexity and model capability at the subtask level is needed. tion between cost governance and the enforcement of a locked
+
+Multi-domain generalisation. Most surveyed agents are
+
+experimental protocol. It is unknown whether cheaper models evaluated on tabular or NLP tasks. Computer vision, timecan enforce protocol constraints as reliably as frontier models. series forecasting, and multi-modal tasks present different
+
+Gap 7: No end-to-end auditable pipeline. No surveyed verification challenges. A domain-agnostic orchestration layer system records every decision from task intake to final recom- with domain-specific adapters has not been empirically valimendation in an append-only, cryptographically linked trace dated.
+
+sufficient for external audit. Individual components maintain
+
+logs; none chains them into a single auditable workflow.	C. Threats to Validity
+
+This review is bounded by a non-exhaustive reference set.
+
+V. DISCUSSION AND FUTURE RESEARCH DIRECTIONS	The field moves quickly; several relevant arXiv preprints from
+
+A. Synthesis of the Surveyed Threads	2026 may not yet have appeared in conference proceedings. Coverage of non-English literature is limited. The taxonomy
+
+The six threads address adjacent problems without integrat- dimensions were chosen to highlight the central gap; other ing them. Protocol researchers establish why commitments dimensions (domain coverage, human-in-the-loop frequency, matter; they do not implement gates. Verification researchers explainability) are relevant but were excluded to keep the build critics for hypotheses; they do not connect critics to taxonomy tractable. For works where only the title, abstract, locked protocols or to cost stopping rules. Synthetic data and venue were consulted, only principal contributions are researchers measure generation quality; they do not validate reported; detailed findings are not attributed.
+
+fitness for adversarial stress-testing. Cost researchers study
+
+stopping; they do not study routing or its interaction with VI. DESIGN REQUIREMENTS FOR A TASK-DRIVEN R&D
+
+protocol enforcement.	AGENT
+
+A system that addresses all seven gaps must integrate all six
+
+Based on the surveyed literature and the identified gaps, we threads into a single, orchestrated workflow. That integration outline seven requirements for an autonomous R&D system is the engineering challenge the surveyed literature has not yet that addresses all seven gaps.
+
+attempted.	R1: Requirement-oriented intake. The system must accept
+
+a technical requirement in natural language, with constraints on performance, hardware, cost, and deployment, without Based on the gaps identified above, the literature points to requiring the user to supply a hypothesis or a dataset.
+
+B. Research Directions
+
+the following research directions.	R2: Autonomous literature and dataset discovery. The sys-
+
+Requirement-to-problem decomposition. How reliably can tem must identify relevant research papers, extract implean agent extract functional requirements, constraints, and mentable approaches, discover publicly available datasets, success criteria from a natural-language technical requirement, check licensing and suitability, and select candidates without and map them to a researchable problem structure? No bench- user guidance.
+
+mark measures this.	R3: Full protocol enforcement. The system must lock the
+
+Autonomous dataset discovery and suitability scoring. A complete experimental protocol (hypothesis, evaluation metprincipled procedure for discovering, evaluating, and selecting rics, acceptance and falsification criteria, allowed approaches, public datasets against a client’s constraints does not exist. experiment budget) before any confirmatory run. Deviations Licensing checks, quality assessments, and suitability scoring must be separately recorded and must not overwrite the
+
+must all be handled without user guidance.	original commitment. The record must be tamper-evident.
+
+Full preregistration as a runtime gate. The ICML 2026
+
+R4: Approach-targeted adversarial verification. The system proposal [6] provides the template; implementing it as an must select verification checks based on the assumptions and enforced, hash-chained gate requires deterministic validation known weaknesses of the chosen approach. Checks must cover logic that an LLM cannot circumvent. The research question at least: data leakage (target, temporal, and construction), is whether such a gate can be implemented without blocking invalid splits, shortcut learning, distribution shift, subgroup
+
+legitimate mid-course adaptations.	performance, noise sensitivity, and reproducibility.
+
+R5: Continuous critic and human oversight. The system
+
+This workflow is the only candidate structure that satisfies
+
+must maintain a critic agent that can challenge dataset selec- all seven requirements simultaneously. The preregistration gate tion, approach rationale, experimental fairness, and the support (after stage 4) enforces R3. The targeted verification module of conclusions. A human reviewer must be able to intervene (stage 6) satisfies R4. The critic and human oversight (stage at any stage, not only at a fixed approval checkpoint.
+
+7) satisfy R5. The cost-aware stopping agent satisfies R6. The
+
+R6: Adaptive cost governance. The system must track append-only trace logger satisfies R7. Stages 2 and 3 address inference and compute cost per cycle. A stopping rule must R1 and R2.
+
+account for marginal gain per unit cost. Subtasks must be dispatched to models appropriate to their complexity.
+
+R7: Auditable trace. Every decision, from dataset selection
+
+VII. CONCLUSION
+
+This survey reviewed 26 works across six research threads
+
+to final recommendation, must be recorded in an append-only, relevant to autonomous R&D pipelines for ML engineering. timestamped, hash-chained trace sufficient for an external re- We introduced a four-dimensional taxonomy covering task viewer to verify that the recommendation was reached through input mode, verification depth, protocol enforcement, and cost evidence-backed reasoning.
+
+A. A Nine-Stage Workflow
+
+The requirements above point to a nine-stage workflow, shown in Fig. 1. The stages are: (1) client task intake, (2) literature and dataset discovery, (3) approach selection, (4) preregistration and planning, (5) implementation and experimentation, (6) independent verification, (7) critic and human oversight, (8) final evaluation and recommendation, and (9) client deliverable with audit trail.
+
+Client: Technical Requirement + Constraints
+
+1. Client Task Intake
+
+2. Literature and Dataset Discovery (papers, datasets, licensing)
+
+3. Approach Selection
+(candidates and rationale)
+
+4. Preregistration and Planning (immutable protocol, metrics, budget)
+
+5. Implementation and Experimentation (constrained by the locked plan)
+
+No
+
+Promising?
+
+Yes
+
+6. Independent Verification
+(leakage, shift, reproducibility)
+
+7. Critic and Human Oversight
+
+Decision / Stopping Agent (cost-aware)
+
+STOP
+
+8. Final Evaluation and Recommendation
+
+9. Client Deliverable and Audit Trail
+
+Fig. 1. Nine-stage workflow for a task-driven R&D agent. The critic and human reviewer may intervene at any stage, not only at stage 7.
+
+governance. The taxonomy and a structured literature table
+
+together reveal a persistent, universal gap: no existing system combines requirement-oriented task intake, autonomous dataset discovery, full protocol enforcement, approach-targeted adversarial verification, and adaptive cost governance in a single auditable pipeline. We outlined seven design requirements for a system that addresses this gap and described a ninestage workflow that satisfies all seven simultaneously. Five open research questions remain: reliable literature-to-approach extraction, autonomous dataset suitability scoring, full preregistration as a runtime gate, approach-targeted verification mapping, and multi-domain generalisation. Controlled benchmarks measuring protocol integrity and verification quality are the most urgent next contribution the field needs.
+
+REFERENCES
+
+[1] J. S. Chan et al., “MLE-bench: Evaluating machine learning agents on
+
+machine learning engineering,” in Proc. ICLR, 2025. [Online]. Available: arXiv:2410.07095
+
+[2] C. Lu et al., “The AI Scientist: Towards fully automated open-ended
+
+scientific discovery,” 2024, arXiv:2408.06292.
+
+[3] Y. Yamada et al., “The AI Scientist-v2: Workshop-level auto-
+
+mated scientific discovery,” Sakana AI, 2025. [Online]. Available: https://pub.sakana.ai/ai-scientist-v2/paper/paper.pdf
+
+[4] “The more you automate, the less you see: Hidden pitfalls of AI scientist
+
+systems,” 2025, arXiv:2509.08713.
+
+[5] B. A. Nosek, C. R. Ebersole, A. C. DeHaven, and D. T. Mellor, “The
+
+preregistration revolution,” Proc. Natl. Acad. Sci. U.S.A., vol. 115, no. 11, pp. 2600–2605, 2018.
+
+[6] “Preregistration for experiments with AI agents,” in Proc. ICML, 2026,
+
+arXiv:2606.11217.
+
+[7] “Towards a science of AI agent reliability,” 2026, arXiv:2602.16666. [8] “Curie: Toward rigorous and automated scientific experimentation with
+
+AI agents,” 2025, arXiv:2502.16069.
+
+[9] S. Schmidgall et al., “Agent Laboratory: Using LLM agents as research
+
+assistants,” 2025, arXiv:2501.04227.
+
+[10] “Toward auditable AI scientists: A hypothesis evolution protocol (HEP)
+
+for LLM agents,” 2026, arXiv:2607.09195.
+
+[11] “FirstResearch: Auditable question formation for LLM scientific discov-
+
+ery agents,” 2026, alphaxiv.org/abs/2607.05682.
+
+[12] “HypoForge: A self-improving multi-agent framework for automated
+
+hypothesis generation and testing via scientific skill learning,” 2026, arXiv:2608.25770.
+
+[13] “Self-reinforcing autonomous research with human-AI collaboration,”
+
+2026, arXiv:2605.20025.
+
+[14] “What fits (into few tokens) doesn’t overfit: Compression and general-
+
+ization in ML research agents,” 2026, arXiv:2606.11045.
+
+[15] “BAGEN: Are LLM agents budget-aware?,” 2026, arXiv:2606.00198. [16] “LLM-TabFlow: Synthetic tabular data generation with inter-column
+
+logical relationship preservation,” 2025, arXiv:2503.02161.
+
+[17] “Exploring the heterogeneity of tabular data: A diversity-aware data
+
+generator via LLMs,” 2025, arXiv:2512.21915.
+
+[18] “A comprehensive survey of synthetic tabular data generation,” 2025, [24] “Uncertainty quantification in LLM agents: Foundations, emerging chal-
+
+arXiv:2504.16506.	lenges, and opportunities,” 2026, arXiv:2602.05073.
+
+[19] “MALMAS: Memory-augmented LLM-based multi-agent system for [25] A. N. Angelopoulos and S. Bates, “A gentle introduction to confor-
+
+automated feature generation on tabular data,” 2026, arXiv:2604.20261.	mal prediction and distribution-free uncertainty quantification,” 2021,
+
+[20] “Exploring LLM agents for cleaning tabular machine learning datasets,”	arXiv:2107.07511.
+
+ETH Zurich, 2025, arXiv:2503.06664.	[26] V. Vovk, A. Gammerman, and G. Shafer, Algorithmic Learning in a
+
+[21] S. Kaufman, S. Rosset, C. Perlich, and O. Stitelman, “Leakage in data	Random World. New York, NY, USA: Springer, 2005.
+
+mining: Formulation, detection, and avoidance,” ACM Trans. Knowl. [27] F. Hutter, L. Kotthoff, and J. Vanschoren, Eds., Automated Machine
+
+Discov. Data, vol. 6, no. 4, Art. 15, 2012.	Learning: Methods, Systems, Challenges. Springer, 2019.
+
+[22] “Position: Prioritize identifying structure, not complex models, for [28] F. Pedregosa et al., “Scikit-learn: Machine learning in Python,” J. Mach.
+
+scientific discovery,” 2026, arXiv:2606.02632.	Learn. Res., vol. 12, pp. 2825–2830, 2011.
+
+[23] “Uncertainty quantification for LLM agents: A taxonomy, an evaluation [29] T. Chen and C. Guestrin, “XGBoost: A scalable tree boosting system,”
+
+protocol, and an empirical study,” 2026, arXiv:2609.07395.	in Proc. 22nd ACM SIGKDD, 2016, pp. 785–794.
+
+REFERENCES
+
+[1] J. S. Chan et al., “MLE-bench: Evaluating machine learning agents on machine
+
+learning engineering,” in Proc. ICLR, 2025. [Online]. Available: arXiv:2410.07095
+
+[2] C. Lu et al., “The AI Scientist: Towards fully automated open-ended scientific dis-
+
+covery,” 2024, arXiv:2408.06292.
+
+[3] Y. Yamada et al., “The AI Scientist-v2: Workshop-level automated scientific dis-
+
+covery,” Sakana AI, 2025. [Online]. Available: https://pub.sakana.ai/ai-scientistv2/paper/paper.pdf
+
+[4] “The more you automate, the less you see: Hidden pitfalls of AI scientist systems,”
+
+2025, arXiv:2509.08713.
+
+[5] B. A. Nosek, C. R. Ebersole, A. C. DeHaven, and D. T. Mellor, “The preregistration
+
+revolution,” Proc. Natl. Acad. Sci. U.S.A., vol. 115, no. 11, pp. 2600–2605, 2018.
+
+[6] “Preregistration for experiments with AI agents,” in Proc. ICML, 2026,
+
+arXiv:2606.11217.
+
+[7] United Nations, “The 17 Sustainable Development Goals,” Department of Eco-
+
+nomic and Social Affairs. [Online]. Available: https://sdgs.un.org/goals
+
+[8] “Towards a science of AI agent reliability,” 2026, arXiv:2602.16666.
+
+[9] “Curie: Toward rigorous and automated scientific experimentation with AI agents,”
+
+2025, arXiv:2502.16069.
+
+[10] S. Schmidgall et al., “Agent Laboratory: Using LLM agents as research assistants,”
+
+2025, arXiv:2501.04227.
+
+[11] “Toward auditable AI scientists: A hypothesis evolution protocol (HEP) for LLM
+
+agents,” 2026, arXiv:2607.09195.
+
+[12] “FirstResearch: Auditable question formation for LLM scientific discovery agents,”
+
+2026, alphaxiv.org/abs/2607.05682.
+
+[13] “HypoForge: A self-improving multi-agent framework for automated hypothesis
+
+generation and testing via scientific skill learning,” 2026, arXiv:2608.25770.
+
+[14] “Self-reinforcing autonomous research with human-AI collaboration,” 2026,
+
+arXiv:2605.20025.
+
+[15] “What fits (into few tokens) doesn’t overfit: Compression and generalization in ML
+
+research agents,” 2026, arXiv:2606.11045.
+
+[16] “BAGEN: Are LLM agents budget-aware?,” 2026, arXiv:2606.00198.
+
+[17] “LLM-TabFlow: Synthetic tabular data generation with inter-column logical rela-
+
+tionship preservation,” 2025, arXiv:2503.02161.
+
+[18] “Exploring the heterogeneity of tabular data: A diversity-aware data generator via
+
+LLMs,” 2025, arXiv:2512.21915.
+
+[19] “A comprehensive survey of synthetic tabular data generation,” 2025,
+
+arXiv:2504.16506.
+
+[20] “MALMAS: Memory-augmented LLM-based multi-agent system for automated
+
+feature generation on tabular data,” 2026, arXiv:2604.20261.
+
+[21] “Exploring LLM agents for cleaning tabular machine learning datasets,” ETH
+
+Zurich, 2025, arXiv:2503.06664.
+
+[22] S. Kaufman, S. Rosset, C. Perlich, and O. Stitelman, “Leakage in data mining:
+
+Formulation, detection, and avoidance,” ACM Trans. Knowl. Discov. Data, vol. 6, no. 4, Art. 15, 2012.
+
+[23] “Position: Prioritize identifying structure, not complex models, for scientific dis-
+
+covery,” 2026, arXiv:2606.02632.
+
+[24] “Uncertainty quantification for LLM agents: A taxonomy, an evaluation protocol,
+
+and an empirical study,” 2026, arXiv:2609.07395.
+
+[25] “Uncertainty quantification in LLM agents: Foundations, emerging challenges, and
+
+opportunities,” 2026, arXiv:2602.05073.
+
+[26] A. N. Angelopoulos and S. Bates, “A gentle introduction to conformal prediction
+
+and distribution-free uncertainty quantification,” 2021, arXiv:2107.07511.
+
+[27] V. Vovk, A. Gammerman, and G. Shafer, Algorithmic Learning in a Random World.
+
+New York, NY, USA: Springer, 2005.
+
+[28] B. W. Boehm, Software Engineering Economics. Englewood Cliffs, NJ, USA: Pren-
+
+tice Hall, 1981.
+
+[29] R. S. Pressman, Software Engineering: A Practitioner’s Approach. New York, NY,
+
+USA: McGraw-Hill.
+
+[30] F. Pedregosa et al., “Scikit-learn: Machine learning in Python,” J. Mach. Learn.
+
+Res., vol. 12, pp. 2825–2830, 2011.
+
+[31] T. Chen and C. Guestrin, “XGBoost: A scalable tree boosting system,” in Proc.
+
+22nd ACM SIGKDD, 2016, pp. 785–794.
+
+[32] M. Ojala and G. C. Garriga, “Permutation tests for studying classifier performance,”
+
+J. Mach. Learn. Res., vol. 11, pp. 1833–1863, 2010.
+
+[33] B. Efron and R. J. Tibshirani, An Introduction to the Bootstrap. New York, NY,
+
+USA: Chapman & Hall, 1993.
+
+[34] E.AmaldiandV.Kann, “Ontheapproximabilityofminimizingnonzerovariablesor
+
+unsatisfied relations in linear systems,” Theor. Comput. Sci., vol. 209, pp. 237–260, 1998.
