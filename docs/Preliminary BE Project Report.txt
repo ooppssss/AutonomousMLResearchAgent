@@ -1,0 +1,1212 @@
+﻿A PRELIMINARY PROJECT REPORT ON
+
+AUTONOMOUS ML RESEARCH AGENT WITH VERIFIABLE REASONING AND SELF-GENERATED
+
+STRESS-TESTING
+
+SUBMITTED TO THE SAVITRIBAI PHULE PUNE UNIVERSITY, PUNE
+
+IN THE PARTIAL FULFILLMENT OF THE REQUIREMENTS
+
+FOR THE AWARD OF THE DEGREE
+
+OF
+
+BACHELOR OF ENGINEERING (Artificial Intelligence and Data Science)
+
+SUBMITTED BY
+
+Shivpratap Mithpalli	Exam No : 44137
+
+Harshit Pandhare	Exam No : 44143
+
+Ayush Bhagwatkar	Exam No : 44108
+
+Nupur Samrit	Exam No : 44160
+
+DEPARTMENT OF ARTIFICIAL INTELLIGENCE
+
+AND DATA SCIENCE
+
+PUNE INSTITUTE OF COMPUTER TECHNOLOGY
+
+DHANKAWADI, PUNE – 43
+
+2026-2027
+
+SAVITRIBAI PHULE PUNE UNIVERSITY
+
+SCTR’s PUNE INSTITUTE OF COMPUTER TECHNOLOGY, PUNE DEPARTMENT OF ARTIFICIAL INTELLIGENCE AND DATA SCIENCE
+
+2026 – 2027
+
+CERTIFICATE
+
+This is to certify that the preliminary project report entitled
+
+“AUTONOMOUS ML RESEARCH AGENT WITH VERIFIABLE REASONING
+
+AND SELF-GENERATED STRESS-TESTING”
+
+Submitted by
+
+Shivpratap Mithpalli	Exam No : 44137
+
+Harshit Pandhare	Exam No : 44143
+
+Ayush Bhagwatkar	Exam No : 44108
+
+Nupur Samrit	Exam No : 44160
+
+are bonafide students of this institute and the work has been carried out by them under the supervision of Dr. G. V. Kale and it is approved for the partial fulfillment of the requirement of Savitribai Phule Pune University, for the award of the degree of Bachelor of Engineering (Artificial Intelligence and Data Science).
+
+Dr. G. V. Kale	Dr. G. V. Kale
+
+Guide	Head,
+
+Department of AI&DS
+
+Dr. S. T. Gandhe
+
+Principal,
+
+SCTR’s Pune Institute of Computer Technology
+
+Place: Pune
+Date:
+
+ACKNOWLEDGEMENT
+
+We express our sincere gratitude to our project guide, Dr. G. V. Kale, for the continuous guidance, critical feedback and encouragement that shaped this work from the initial idea to the present preliminary report. Her insistence on scientific rigour directly influenced the verification-centred design of the proposed system.
+
+We are thankful to Dr. G. V. Kale, Head of the Department of Artificial Intelligence and Data Science, and to Dr. S. T. Gandhe, Principal, Pune Institute of Computer Technology, for providing the facilities and an academic environment that made this work possible. We also thank all the faculty members of the department for their valuable suggestions during the project review sessions, and our families and friends for their constant support.
+
+Shivpratap Mithpalli
+
+Harshit Pandhare Ayush Bhagwatkar
+
+Nupur Samrit
+
+ABSTRACT
+
+Autonomous machine learning agents, which take a dataset and a goal and carry out experimentation independently, have shown promise but remain unreliable: on a benchmark of 75 real-world Kaggle competitions, the best agent reaches competitive performance in fewer than 17% of the tasks. A key reason is architectural. Existing agents follow a largely linear hypothesis-testing routine, repeatedly trying models and hyperparameters without any mechanism to separate a genuine, generalisable finding from a result that merely fits one train–test split by chance. Such agents cannot reliably verify their own conclusions and have no principled basis for deciding when to stop.
+
+This project proposes an autonomous ML experimentation agent for tabular data that addresses this gap through a unified, auditable loop. A pre-flight agent first checks whethertheproblemiswell-posedandfreeofdataleakage. Ahypothesisagentthenstates a falsifiable, causally motivated hypothesis, which is committed to an immutable, timestamped pre-registration before any experiment is run. Promising results are re-validated by a synthetic stress-test engine that regenerates distribution and dependency-preserving variants of the dataset, scrutinised by an adversarial skeptic agent, and wrapped with conformal prediction for calibrated uncertainty. A cost-aware decision agent then chooses to refine, pivot or stop, and every step is written to a human-verifiable reasoning trace. Two alternative designs, a Bayesian experimental-design agent and a tournament-style red-team framework, were analysed and rejected in favour of the proposed architecture.
+
+The report presents the literature survey, project plan, software requirements specification and system design, together with operational definitions of the key decision points. Theprincipalevaluationmetricisthecatch-rateofseededspurioushypotheses. Thework so far establishes the architecture and its verification logic, and the implementation and evaluation will follow in the next semester.
+
+TABLE OF CONTENTS
+
+List of Abbreviations	vii
+
+List of Figures	viii
+
+List of Tables	ix
+
+1 Introduction	1
+
+1.1 Motivation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1 1.2 Problem Definition . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 1
+
+1.2.1 Problem Statement . . . . . . . . . . . . . . . . . . . . . . . . . 1 1.2.2 Objectives . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2 1.2.3 Scope and Expected Outcome . . . . . . . . . . . . . . . . . . . 2 1.2.4 Organization of the Report . . . . . . . . . . . . . . . . . . . . . 2
+
+2 Literature Survey	3
+
+2.1 Autonomous ML Agents and Their Reliability . . . . . . . . . . . . . . . 3 2.2 Preregistration and Auditable Reasoning . . . . . . . . . . . . . . . . . . 3 2.3 Multi-Agent Verification and Critique . . . . . . . . . . . . . . . . . . . 3 2.4 Synthetic Tabular Data for Stress-Testing . . . . . . . . . . . . . . . . . 3 2.5 Feature Engineering, Data Quality and Leakage . . . . . . . . . . . . . . 4 2.6 Uncertainty Quantification and Stopping . . . . . . . . . . . . . . . . . . 4 2.7 Summary and Research Gap . . . . . . . . . . . . . . . . . . . . . . . . 4
+
+3 Project Plan	6
+
+3.1 Estimates . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 6
+
+3.1.1 Effort and Time Estimates . . . . . . . . . . . . . . . . . . . . . 6 3.1.2 Reconciled Estimates . . . . . . . . . . . . . . . . . . . . . . . . 6 3.2 Risk Management . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+
+3.2.1 Risk Identification . . . . . . . . . . . . . . . . . . . . . . . . . 7 3.2.2 Risk Analysis . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7 3.2.3 Overview of Risk Mitigation, Monitoring, Management . . . . . 7 3.3 Project Schedule . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+
+3.3.1 Project Task Set . . . . . . . . . . . . . . . . . . . . . . . . . . . 7 3.3.2 Task Network . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
+
+3.3.3 Timeline Chart . . . . . . . . . . . . . . . . . . . . . . . . . . . 8 3.4 Team Organization . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+
+3.4.1 Team Structure . . . . . . . . . . . . . . . . . . . . . . . . . . . 8 3.4.2 Management Reporting and Communication . . . . . . . . . . . 8
+
+4 Software Requirements Specification	9
+
+4.1 Introduction . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
+
+4.1.1 Project Scope . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9 4.1.2 Use Cases and Characteristics . . . . . . . . . . . . . . . . . . . 9 4.1.3 Assumptions and Dependencies . . . . . . . . . . . . . . . . . . 9 4.2 Functional Requirements . . . . . . . . . . . . . . . . . . . . . . . . . . 9 4.3 External Interface Requirements . . . . . . . . . . . . . . . . . . . . . . 10 4.4 Nonfunctional Requirements . . . . . . . . . . . . . . . . . . . . . . . . 10 4.5 System Requirements . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11 4.6 Analysis Models: SDLC Model to Be Applied . . . . . . . . . . . . . . . 11
+
+5 System Design	12
+
+5.1 System Architecture . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 12
+
+5.1.1 Alternative Approaches Considered . . . . . . . . . . . . . . . . 12 5.1.2 Selected Approach . . . . . . . . . . . . . . . . . . . . . . . . . 12 5.1.3 Architectural Refinements Adopted . . . . . . . . . . . . . . . . 12 5.1.4 Operational Definitions of Key Decision Points . . . . . . . . . . 13 5.1.5 Illustrative Execution Scenario . . . . . . . . . . . . . . . . . . . 15 5.2 Data Flow Diagrams . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16 5.3 Entity Relationship Diagrams . . . . . . . . . . . . . . . . . . . . . . . . 17 5.4 UML Diagrams . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18
+
+6 Other Specification	20
+
+6.1 Advantages . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20 6.2 Limitations . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20 6.3 Applications . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 20
+
+7 Conclusions and Future Work	21
+
+A Problem Statement Feasibility Assessment	22
+
+A.1 Formulation . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22 A.2 Satisfiability Analysis . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22 A.3 Complexity Classification . . . . . . . . . . . . . . . . . . . . . . . . . . 22 A.4 Conclusion . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 22
+
+B Plagiarism Report of Survey Paper	23
+
+C Survey Paper	24
+
+References	24
+
+Abbreviation AI
+API
+AUC
+CI
+DFD
+EIG
+ER
+FR / NFR HEP JSONL
+KS
+LLM
+MI
+ML
+SDLC
+SHA
+SRS
+UML
+UQ
+
+LIST OF ABBREVIATIONS
+
+Illustration
+Artificial Intelligence
+
+Application Programming Interface Area Under the ROC Curve Confidence Interval
+
+Data Flow Diagram
+Expected Information Gain
+Entity Relationship
+
+Functional / Non-Functional Requirement Hypothesis Evolution Protocol
+
+JSON Lines
+Kolmogorov–Smirnov
+Large Language Model
+Mutual Information
+Machine Learning
+
+Software Development Life Cycle Secure Hash Algorithm
+
+Software Requirements Specification Unified Modeling Language Uncertainty Quantification
+
+LIST OF FIGURES
+
+3.1 Task Network . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8 3.2 Timeline Chart (13-week development window) . . . . . . . . . . . . . . 8
+
+4.1 Iterative Incremental SDLC Model . . . . . . . . . . . . . . . . . . . . . 11
+
+5.1 System Architecture . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 14 5.2 DFD Level – 0 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16 5.3 DFD Level – 1 . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17 5.4 ER Diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17 5.5 Use Case Diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18 5.6 Class Diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 18 5.7 Sequence Diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19 5.8 State Machine Diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . 19 5.9 Deployment Diagram . . . . . . . . . . . . . . . . . . . . . . . . . . . . 19
+
+LIST OF TABLES
+
+2.1 Closest Related Work and Differentiation . . . . . . . . . . . . . . . . . 5
+
+3.1 Bottom-up Effort Estimate . . . . . . . . . . . . . . . . . . . . . . . . . 6 3.2 Risk Analysis (P = Probability, I = Impact; L/M/H) . . . . . . . . . . . . 7
+
+5.1 Comparison of Candidate Architectures . . . . . . . . . . . . . . . . . . 13 5.2 Pre-registration Record Schema . . . . . . . . . . . . . . . . . . . . . . 15 5.3 Initial Parameter Values (to be tuned in Semester II) . . . . . . . . . . . . 15 5.4 Illustrative End-to-End Example . . . . . . . . . . . . . . . . . . . . . . 16
+
+1. INTRODUCTION
+
+1.1 MOTIVATION
+
+Machine learning experimentation is an iterative scientific activity. A practitioner forms a hypothesis about what drives a target variable, selects features and models, evaluates them and decides whether the evidence is strong enough to report. Large language models (LLMs) have made it possible to automate this loop with autonomous agents that accept a dataset and a research goal and run the whole cycle. These agents are still unreliable. On MLE-bench, which evaluates agents on 75 real-world Kaggle competitions, the best configuration reaches bronze-medal level in only 16.9% of competitions [1].
+
+The “AI Scientist” family of systems automates the pipeline from idea to code, experiment and paper [2]. Its successor reports that its experimentation followed a strictly linear hypothesis-testing routine [3], and a recent critique documents hidden pitfalls that become invisible as automation increases [4]. The practical consequence is that such agents repeatedly try models and hyperparameters, keep the winner and explain it afterwards. This “try everything, explain the winner” behaviour cannot tell a real, generalisable pattern from a statistical artifact of one train–test split.
+
+Human-subjects research addressed a similar problem with preregistration, in which hypotheses and analysis plans are committed before data are examined [5]. It has been argued that the same practice should be extended to experiments run by AI agents [6]. This project is motivated by the need for an ML research agent whose conclusions are verifiable: committed in advance, re-tested on data it has not overfitted to, challenged by an independent critic, quantified with calibrated uncertainty, and terminated by an economically justified stopping rule.
+
+1.2 PROBLEM DEFINITION
+
+1.2.1 Problem Statement
+
+Given a tabular dataset D and a research goal G expressed in natural language, design an autonomous agent that (i) decides whether G is answerable from D, (ii) commits to a falsifiable prediction before experimenting, (iii) distinguishes findings that generalise beyond one split from artifacts, (iv) attaches calibrated uncertainty to its conclusion, (v) decides when further experimentation is no longer worthwhile, and (vi) emits a complete, timestamped reasoning trace so that a human can verify that the conclusion resulted from
+
+genuine iterative reasoning rather than undirected search.
+
+1.2.2 Objectives
+
+1. To implement an auditable pre-registration mechanism that locks hypothesis, models, metric and thresholds before execution.
+
+2. Tobuildasynthetic-datastress-testingmodulethatre-validatesafindingondistributionand dependency-preserving variants of the dataset.
+
+3. To implement a pre-flight check for well-posedness, data leakage and shortcut learning.
+
+4. To implement an independent skeptic agent and a conformal uncertainty engine feeding a cost-aware refine/pivot/stop decision.
+
+5. To produce a human-verifiable reasoning trace and report for every run.
+
+6. To evaluate the system using the catch-rate of seeded spurious (“trap”) hypotheses against a non-verifying baseline agent.
+
+1.2.3 Scope and Expected Outcome
+
+The scope is restricted to supervised learning on tabular data (classification first, regression as an extension). Text, image and time-series data and fully open-ended scientific discovery are out of scope. The expected outcome is a working prototype, an evaluation suite of datasets with seeded traps, and a quantitative comparison of the catch-rate against a plain AutoML-style loop.
+
+1.2.4 Organization of the Report
+
+Chapter2surveystheliteratureandidentifiestheresearchgap. Chapter3givestheproject plan. Chapter 4 presents the software requirements specification. Chapter 5 describes the system design, including the two alternative approaches that were considered. Chapter 6 lists advantages, limitations and applications, and Chapter 7 concludes with future work. Appendix A analyses the feasibility of the problem statement, and Appendices B and C hold the plagiarism report and the survey paper.
+
+2. LITERATURE SURVEY
+
+2.1 AUTONOMOUS ML AGENTS AND THEIR RELIABILITY
+
+MLE-bench[1]istheheadlineevidencethatcurrentMLagentsarepooratend-to-endML engineering. The AI Scientist [2] and its successor [3] are the reference automated ideato-paper systems this project critiques; [4] shows that automation obscures their failure modes. Agent-reliability work [7] argues that a single success-rate metric hides whether an agent reasons consistently, motivating our reasoning trace and explicit stopping criterion. Curie [8] is the main comparison point for our pre-registration mechanism; Agent Laboratory [9] studies LLM agents as research assistants.
+
+2.2 PREREGISTRATION AND AUDITABLE REASONING
+
+Preregistration is standard in human-subjects research [5]. An ICML 2026 paper [6] proposes a preregistration template for AI-agent experiments — the most direct precedent for our first novelty. The Hypothesis Evolution Protocol [10] turns the hypothesis–test– evidence–belief cycle into an explicit, auditable object. FirstResearch [11] introduces a structured certificate (mechanism, assumptions, falsifier, decisive test) that makes a hypothesis inspectable before execution. These works inform our pre-registration record and reasoning trace.
+
+2.3 MULTI-AGENT VERIFICATION AND CRITIQUE
+
+HypoForge [12] is the closest architecture, using adversarial generator–discriminator hypothesis generation. A self-reinforcing research framework [13] notes that no prior systemcombinesexecution, anti-fabricationverificationandcross-runlearning. Acompressionbased diagnostic [14] separates genuine gains from validation-set exploitation. BAGEN [15] shows that frontier agents over-spend on doomed trajectories, and that an early-stop signal saves 28–64% of tokens — the motivation for cost-aware stopping.
+
+2.4 SYNTHETIC TABULAR DATA FOR STRESS-TESTING
+
+LLM-TabFlow [16] confirms that preserving inter-column relationships remains a significant challenge. A diversity-aware generator study [17] documents overfitting and low fidelity in LLM-based tabular generation; a comprehensive survey [18] provides background. This difficulty is why the stress-test module is a non-trivial contribution and why
+
+we validate every synthetic dataset with explicit preservation metrics.
+
+2.5 FEATURE ENGINEERING, DATA QUALITY AND LEAKAGE
+
+MALMAS [19] finds LLM feature-engineering approaches suffer from a restricted feature space and lack learning-objective feedback, motivating our rationale-first design. An ETH Zurich study [20] shows LLM agents struggle with distribution-level data errors, so weuseadedicatedleakagedetector. Leakageisformalisedin[21]; [22]warnsthatpredictive success alone is insufficient evidence of a learnable mechanism in high-dimensional regimes, motivating the well-posedness check.
+
+2.6 UNCERTAINTY QUANTIFICATION AND STOPPING
+
+A taxonomy and empirical study [23] notes that agentic settings are not well covered by existing UQ methods; a companion survey [24] gives theoretical grounding. Conformal prediction [25, 26] offers distribution-free, finite-sample valid prediction sets and is the method we adopt.
+
+2.7 SUMMARY AND RESEARCH GAP
+
+Table 2.1 summarises the closest related work and how this project differs. The gap, as established in the cited material, is that no surveyed system combines pre-registration, synthetic stress-testing, an adversarial skeptic, conformal uncertainty and cost-aware stopping in one auditable loop.
+
+Table 2.1: Closest Related Work and Differentiation
+
+Work	Provides	Differentiation of this project
+
+AI Scientist / v2	Idea-to-paper automation	Linear routine; no verification of
+
+[2, 3]	generalisation.
+
+Curie [8]	Rigour in automated experiments	We add immutable, falsifiable prediction before execution.
+
+Preregistration for	Template and argument for	We implement it as an enforced,
+
+agents [6]	preregistration	hash-chained runtime gate.
+
+HEP [10]	Auditable hypothesis cycle	We add synthetic stress-testing and conformal uncertainty.
+
+HypoForge [12]	Adversarial hypothesis generation Our skeptic acts after
+
+stress-testing and targets leakage and shortcuts.
+
+BAGEN [15]
+
+Budget-awareness analysis
+
+We embed cost-aware stopping in the decision rule.
+
+3. PROJECT PLAN
+
+3.1 ESTIMATES
+
+3.1.1 Effort and Time Estimates
+
+Assumptions. The prototype is implemented in Python and is estimated at 6 KLOC (agents, engines, harness and tests), reusing existing libraries. The Semester I activities (survey, architecture, requirements, validation decisions) are complete, and a 13-week development window follows in Semester II with a team of four.
+
+ThebasicCOCOMO(organicmode)model[27]givestheeffortE =2.4(KLOC) 1.05 = 2.4(6) 1.05 ≈15.7 person-months and the duration D=2.5E 0.38 ≈7.1 months. A bottomup estimate by module is given in Table 3.1.
+
+Table 3.1: Bottom-up Effort Estimate
+
+Module / Activity	Person-weeks
+
+ID
+
+Requirements, dataset suite, trap catalogue	4
+
+T1
+T2
+T3
+T4
+T5
+T6
+T7
+T8
+T9
+
+Trace store, hypothesis agent, pre-registration	6
+
+Pre-flight agent	3
+
+Experimentation engine and baseline agent	6
+
+Synthetic stress-test engine	8
+
+Skeptic agent	4
+
+Uncertainty (conformal) engine	3
+
+Decision/stopping agent and planner loop	4
+
+Integration and trap-suite evaluation	8
+
+T10 Report generator, documentation, demo	4
+
+Total	50
+
+3.1.2 Reconciled Estimates
+
+The bottom-up total of 50 person-weeks (≈11.5 person-months) and COCOMO (≈15.7 person-months) are blended 75:25, giving ≈12.5 person-months, rounded to 12 personmonths (52 person-weeks) — consistent with four members over 13 weeks. Non-labour budget: LLM API INR 20,000 (per-run cap 1.5M tokens); optional cloud GPU for the synthetic generator INR 10,000. Figures will be revised after the Week-1 token-cost benchmark.
+
+3.2 RISK MANAGEMENT
+
+3.2.1 Risk Identification
+
+The identified risks are listed in Table 3.2.
+
+3.2.2 Risk Analysis
+
+Table 3.2: Risk Analysis (P = Probability, I = Impact; L/M/H)
+
+ID Risk	P I
+
+R1 Synthetic generator fails to preserve dependencies, invalidating stress tests	M H
+
+R2 Skeptic agent produces false alarms or misses leakage	M H
+
+R3 LLM API cost exceeds budget	M M
+
+R4 Hypothesis agent emits non-falsifiable hypotheses	M M
+
+R5 Trap hypotheses are unrealistic, making the catch-rate metric weak	L H
+
+R6 LLM non-determinism harms reproducibility	H M
+
+R7 Schedule slip in the synthetic-data component	M M
+
+R8 Novelty overlaps with HypoForge [12]	L M
+
+3.2.3 Overview of Risk Mitigation, Monitoring, Management
+
+R1: Generator validated on benchmark datasets (Section 5.1.4) before integration; Gaussian copula fallback ready. R2: Skeptic tested on known-leaky and known-clean results; precision/recall measured before trust. R3: Token cost measured in Week 1 and enforced by budget B. R4: Rejection path returns malformed hypotheses to the hypothesis agent. R5: Traps generated by programmatic seeding with known ground truth. R6: Fixed seeds, temperature control and logged prompts. R7: Generator started Week 3 and tracked weekly. R8: One-paragraph contribution delta per novelty. All risks reviewed weekly; each has an assigned owner.
+
+3.3 PROJECT SCHEDULE
+
+3.3.1 Project Task Set
+
+The task set is T1–T10 in Table 3.1, following an incremental task-set model [28]. Each task ends with a unit-tested module and a trace-schema-conformant output.
+
+3.3.2 Task Network
+
+Figure 3.1 shows the dependencies between tasks.
+
+T7
+
+T2
+
+T9
+
+T4	T8
+
+T10
+
+T1
+
+T6
+
+T3
+
+T5
+
+Figure 3.1: Task Network
+
+3.3.3 Timeline Chart
+
+5
+
+6
+
+Week 1
+T1 Requirements and datasets
+
+9 10 11 12 13
+
+3
+
+8
+
+7
+
+2
+
+4
+
+T2 Trace and pre-registration
+
+T3 Pre-flight agent
+T4 Experiment engine and baseline
+
+T5 Synthetic stress-test
+
+T6 Skeptic agent
+T7 Uncertainty engine
+T8 Decision and stopping
+T9 Integration and evaluation
+
+T10 Report and demo
+
+Figure 3.2: Timeline Chart (13-week development window)
+
+3.4 TEAM ORGANIZATION
+
+3.4.1 Team Structure
+
+Member 1: pre-flight agent, hypothesis agent and pre-registration. Member 2: experimentation engine and baseline. Member 3: synthetic stress-test and uncertainty engines. Member 4: skeptic, decision agent and report generator. All members contribute to the trap suite, integration and documentation.
+
+3.4.2 Management Reporting and Communication
+
+Weekly review meeting with the guide, preceded by a written progress report (completed, planned, blockers, risks). Code in a shared Git repository with issue tracking; fortnightly working demonstrations; threshold and schema decisions recorded in a design log.
+
+4. SOFTWARE REQUIREMENTS SPECIFICATION
+
+4.1 INTRODUCTION
+
+4.1.1 Project Scope
+
+The system is a research-support tool that autonomously investigates a user-specified question on a tabular dataset and returns a verified, uncertainty-qualified finding with a full audit trail. It does not make claims beyond the supplied data and is limited to tabular supervised learning.
+
+4.1.2 Use Cases and Characteristics
+
+The primary user is the Researcher (submits dataset and goal, sets budget and thresholds, reads the report). The secondary user is the Reviewer/Auditor (inspects skeptic and stresstest verdicts, verifies trace integrity — see Figure 5.5). Key characteristics: determinism under fixed seeds, immutability of the pre-registration, and full traceability.
+
+4.1.3 Assumptions and Dependencies
+
+Datasets are assumed public, de-identified, ≤50,000 rows and 100 columns, with a stated target column. Dependencies: LLM provider API, Python scientific stack, and a tabular generative modelling library. Thresholds (Table 5.3) are initial values to be tuned empirically.
+
+4.2 FUNCTIONAL REQUIREMENTS
+
+FR-1(DatasetandGoalIntake). AcceptaCSVdataset, targetcolumn, natural-language goal and token/cost budget; compute and store a dataset hash.
+
+FR-2 (Pre-flight Analysis). Inspect missing values, class imbalance and leakage candidates; test learnability via a label-permutation test and mutual-information baseline; output a well-posedness verdict; re-run on pivot.
+
+FR-3 (Hypothesis Generation). Produce a hypothesis, rationale, directional prediction, assumptions and falsifiers; every candidate feature shall carry a causal or domain rationale.
+
+FR-4 (Pre-registration). Validate falsifiability; reject and return ill-formed hypotheses. Commit valid plans as an immutable, timestamped, hash-chained record before any ex-
+
+periment. Later changes only as flagged amendment records.
+
+FR-5 (Constrained Experimentation). Execute only models, features and metric in the pre-registered plan, using fixed seeds and cross-validation.
+
+FR-6 (Promising-Result Gate). Apply the gate of Equation (5.1); pass failed results to the decision agent as documented non-results.
+
+FR-7 (Synthetic Stress-Testing). Generate K synthetic dataset variants, validate fidelity (Section 5.1.4), re-run the identical experiment on each, and report finding retention.
+
+FR-8 (Skeptic Review). Independently re-derive the finding; test for leakage, shortcut features, confounding and reproducibility; list alternative explanations.
+
+FR-9 (Uncertainty Quantification). Calibrate the final model; produce split-conformal prediction sets; report empirical coverage and mean set size in the final evidence.
+
+FR-10(DecisionandStopping). ChooseREFINE,PIVOTorSTOPusingEquation(5.3); record an economic justification for stopping.
+
+FR-11 (Trace and Report). Log every artifact (hypothesis, pre-registration, results, stress tests, verdicts, decisions) as append-only records; generate an auditable report, optionally after a human review gate.
+
+FR-12 (Evaluation Harness). Inject trap hypotheses with known ground truth; run the proposed agent and baseline; report the catch-rate.
+
+4.3 EXTERNAL INTERFACE REQUIREMENTS
+
+User (4.3.1): A command-line interface for runs and a lightweight web dashboard for browsing the trace, stress-test results and final report. Hardware (4.3.2): No specialised hardware required; GPU optional for neural synthetic data generators. Software (4.3.3): HTTPS client for the LLM provider API, a data loader (CSV/OpenML), ML libraries, and file system with SQLite for the trace store. Communication (4.3.4): HTTPS (TLS) to the LLM provider; all other communication is local.
+
+4.4 NONFUNCTIONAL REQUIREMENTS
+
+Performance (4.4.1): Pre-flight ≤5 min; synthetic generation per variant ≤15 min; completerun≤2hundera1.5M-tokenbudget(fordatasetsupto50,000rows). Safety(4.4.2): LLM-generated code executes in a sandbox with CPU, memory and time limits; no network or destructive file access. Security (4.4.3): API keys in environment variables; no
+
+personal data processed; pre-registration registry append-only; trace integrity verifiable by SHA-256 hash chain recomputation.
+
+4.5 SYSTEM REQUIREMENTS
+
+Database (4.5.1): Reasoning trace stored as hash-chained JSONL files with a SQLite index (entities in Section 5.3). Software (4.5.2): Python 3.11 on Linux or Windows; scikit-learn [29]; XGBoost [30]; conformal-prediction library; tabular synthetic-data library; PyTorch (optional); Git; LLM API. Hardware (4.5.3): 8-core CPU, 32 GB RAM, 100 GB storage, optional 8–12 GB GPU.
+
+4.6 ANALYSIS MODELS: SDLC MODEL TO BE APPLIED
+
+An iterative incremental model is applied (Figure 4.1): each increment adds one pipeline component, tested in isolation before integration. This suits the high-risk, researchoriented components whose behaviour must be validated early.
+
+next increment
+
+Plan and	Implement
+
+Test and Evaluate
+
+Design
+
+Requirements	Increment
+
+Figure 4.1: Iterative Incremental SDLC Model
+
+5. SYSTEM DESIGN
+
+5.1 SYSTEM ARCHITECTURE
+
+5.1.1 Alternative Approaches Considered
+
+Two alternatives to the proposed design were analysed.
+
+Approach A: Hierarchical Bayesian experimental-design agent. A posterior over competing hypotheses drives each experiment choice to maximise expected information gain (EIG). Stopping is principled (posterior collapse) and competing hypotheses are handled naturally. However, EIG estimation is computationally expensive, the trace is hard to make human-readable, priors are subjective for arbitrary tabular tasks, and the approach exceeds the available timeline.
+
+Approach B: Tournament / red-team framework. A generator pool proposes hypotheses; a red-team pool falsifies them; a hypothesis advances only if it survives N rounds. Structurally strong falsification and a natural survival-rate metric are positives, but the approach is costly, prone to adversarial collapse, and overlaps with HypoForge [12], making novelty hard to claim.
+
+5.1.2 Selected Approach
+
+The selected design is a pre-registered, multi-agent pipeline with synthetic stress-testing
+
+— the only candidate combining pre-registration, synthetic stress-testing, an adversarial skeptic, conformal uncertainty and cost-aware stopping in one coherent, auditable loop, implementable within the planned timeline. Table 5.1 compares the three designs.
+
+5.1.3 Architectural Refinements Adopted
+
+AdesignreviewproducedsevendecisionsincorporatedinFigure5.1: (D1)REFINE/PIVOT returnstotheResearchManagerforgoalre-evaluation; (D2)pivotsre-triggeralightweight pre-flight check; (D3) a rejection path from pre-registration handles non-falsifiable hypotheses; (D4) the “Promising?” gate is quantitative and its “No” branch goes to the Decision Agent as a documented non-result; (D5) Uncertainty Engine output is part of the Final Evidence package; (D6) an optional human review gate sits before the Auditable Report; (D7) the Experimentation Engine is guarded by the pre-registered plan.
+
+Table 5.1: Comparison of Candidate Architectures
+
+A: Bayesian EIG	B: Red-team	Selected
+
+Criterion
+
+tournament
+
+Stopping
+
+Posterior collapse	Survival of N rounds	Cost-aware, conformal-informed
+
+Trace readability Low	Medium	High (structured records)
+
+High (EIG)	High (many agents)	Moderate
+
+Compute cost
+Feasibility in
+plan
+
+Low	Medium	High
+
+Novelty position Weak vs. Bayesian	Weak vs. HypoForge	Strong (combined
+
+optimisation	system)
+
+5.1.4 Operational Definitions of Key Decision Points
+
+The following definitions fix the thresholds on which the verification claims depend. Initial values are listed in Table 5.3.
+
+Pre-flightwell-posedness. Learnabilityofthetargetistestedstatisticallywithalabelpermutation test [31]. The cross-validated score is compared with its permutation null, and the problem is declared ill-posed if p ≥ 0.05. A mutual-information baseline additionally flags features that are suspiciously predictive (possible leakage).
+
+Promising-result gate. A result is promising if the gain from the hypothesised feature set exceeds a minimum effect and its paired-bootstrap confidence interval [32] excludes zero:
+
+CI 95 (∆AUC) > 0.
+
+∆AUC = AUC(M F∪{x} )−AUC(MF ) ≥ δ,
+
+(5.1)
+
+−
+
+Synthetic dataset validity and stress-test acceptance. A synthetic dataset D ˜ is usable only if the mean column-wise Kolmogorov–Smirnov statistic is at most 0.10, the mean absolute difference of pairwise mutual information is at most 0.05, and the mean absolute difference of pairwise correlations is at most 0.05. A finding survives stresstesting if on all K valid variants
+
+(	(k) )
+
+max AUCreal −AUCsyn ≤ τ.	(5.2)
+
+k≤K
+
+Cost-aware stopping. Let ∆t be the marginal gain of cycle t, ˆtg = γ∆t +(1−γ)gt−1ˆ its smoothed estimate, ˆtc the predicted cost of the next cycle (in 10 5 tokens) and Ct the
+
+cumulative cost. The agent stops when
+
+ˆtg < ε ∨ ˆtg /ctˆ < λ ∨ Ct ≥ B ∨ t ≥ T max,	(5.3)
+
+User: Dataset + Research Goal
+Research Manager / Planner LLM
+
+Pre-flight Agent
+(well-posedness, leakage, imbalance)
+
+Hypothesis Agent
+(hypothesis, rationale, falsifiers)
+
+reject
+
+Pre-registration
+(immutable, timestamped plan)
+
+Experimentation Engine
+(models/features constrained by plan)
+
+No
+
+Promising?
+
+Yes
+
+Synthetic Stress-Test Engine
+
+Skeptic Agent
+Uncertainty Engine (conformal)
+
+refine/pivot
+
+Decision / Stopping Agent
+Final Evidence Package
+Optional Human Review Gate
+
+STOP
+
+Auditable Report
+Figure 5.1: System Architecture
+
+Solid arrows denote control/data flow; side loops denote reject, refine/pivot and non-promising paths.
+
+and the report must state the economic justification. A critical skeptic flag or a failed retention test forces REFINE or PIVOT rather than STOP.
+
+Conformal prediction. Split conformal prediction [25, 26] is used with 20% of training data as calibration set. With score s(x,y) = 1− ˆ(yp | x) and q ˆ the ⌈(n+1)(1−α)⌉/n empirical quantile of calibration scores, the prediction set is Γ(x) = {y : s(x,y) ≤ ˆ}.q Empirical coverage and mean set size are reported in the Final Evidence.
+
+Pre-registration schema. The locked record contains the fields in Table 5.2.
+
+Table 5.2: Pre-registration Record Schema
+
+Field	Content
+
+run_id, timestamp_utc Unique run identifier and commit time
+
+dataset_hash	SHA-256 of the dataset and split definition
+
+hypothesis, rationale Falsifiable statement and causal/domain reason
+
+prediction	Expected direction and minimum effect size
+
+assumptions,	Conditions under which the hypothesis is rejected
+
+falsifiers
+
+permitted_models,	Allowed models and candidate features with rationale
+
+features
+
+metric, thresholds	Metric and δ,τ,K,α,ε,λ,B
+
+seed	Random seed
+
+prev_hash,	Hash chain linking records for tamper evidence
+
+record_hash
+
+Table 5.3: Initial Parameter Values (to be tuned in Semester II)
+
+Symbol Value	Meaning
+
+δ
+τ
+K
+α
+ε
+λ
+γ
+B, T max
+
+0.02	Minimum AUC gain
+
+0.05	Maximum drop on synthetic data
+
+3	Number of synthetic variants
+
+0.10	Conformal miscoverage level
+
+0.005	Minimum worthwhile marginal gain
+
+0.002	Minimum gain per 10 5 tokens
+
+0.5	Smoothing factor
+
+1.5M tokens, 8 cycles Run budget and iteration limit
+
+5.1.5 Illustrative Execution Scenario
+
+Table 5.4 shows how the system processes the request “determine whether BMI is a reliable predictor of diabetes progression” (values are illustrative).
+
+Table 5.4: Illustrative End-to-End Example
+
+Stage	Output
+
+Research question	Is BMI a reliable predictor of diabetes progression?
+
+Hypothesis (H1)	Higher BMI is associated with increased progression risk.
+
+Experiment	Logistic Regression, Random Forest, XGBoost (as pre-registered)
+
+Initial result	BMI improves AUC from 0.81 to 0.89; gate passed
+
+Stress testing	Synthetic datasets #1–#3: AUC 0.87, 0.88, 0.86 (drop ≤ 0.03 < τ)
+
+Skeptic	Potential confounder: age; leakage: none; shortcut: not detected; reproducibility: pass
+
+Uncertainty	Prediction uncertainty moderate; calibration acceptable
+
+Decision	Expected benefit of another experiment low, cost high: STOP
+
+Final finding	BMI shows predictive association with progression in the evaluated datasets. Confidence: moderate/high; age confounding reported as a caveat.
+
+5.2 DATA FLOW DIAGRAMS
+
+LLM Provider
+
+prompts
+
+responses
+
+dataset, goal,
+
+budget	0.0	records
+
+D1 Reasoning Trace Store
+
+Researcher	Autonomous ML
+Research Agent
+
+auditable report
+
+hashes
+
+tabular data
+
+Dataset Repository
+Figure 5.2: DFD Level – 0
+
+D1 Dataset Store
+
+input
+
+profile
+
+2.0 Hypothesis and locked plan
+
+1.0 Pre-flight
+
+3.0 Experiment
+
+Analysis	Pre-registration	Execution
+
+Researcher	refine/pivot	promising
+
+verdict
+
+5.0 Skeptic Review stress results	4.0 Synthetic
+
+6.0 Decision and
+
+Reporting	and Uncertainty	Stress-Testing
+
+report
+
+D2 Pre-registration Registry and Reasoning Trace Log
+
+Figure 5.3: DFD Level – 1
+
+Processes 1.0–3.0 also append their records to D2 (arrows omitted for clarity).
+
+5.3 ENTITY RELATIONSHIP DIAGRAMS
+
+Figure 5.4 shows the entities of the reasoning-trace store and their relationships.
+
+ResearchRun	FinalReport
+
+Dataset
+
+run_id (PK)	report_id (PK)
+
+dataset_id (PK)	1:N	1:1
+
+dataset_id (FK)	run_id (FK)
+
+hash, target
+
+goal, budget	finding, confidence
+
+1:N	1:N
+
+Hypothesis	Preregistration	Decision
+
+hyp_id (PK)	prereg_id (PK)	decision_id (PK)
+
+1:1
+
+run_id (FK)	hyp_id (FK)	run_id (FK)
+
+statement, rationale	plan, record_hash	action, justification
+
+1:N	N:1
+
+Experiment	StressTest	CritiqueReport
+
+exp_id (PK)	stress_id (PK)	critique_id (PK)
+
+1:N	1:1
+
+prereg_id (FK)	exp_id (FK)	stress_id (FK)
+
+model, metric, AUC	synth_hash, AUC, validity	flags, verdict
+
+Figure 5.4: ER Diagram
+
+5.4 UML DIAGRAMS
+
+Autonomous ML Research Agent
+
+Inspect Skeptic and
+Stress-Test Results
+
+Submit Dataset and Goal
+
+Configure Budget
+and Thresholds
+
+View Auditable Report
+
+Review Preregistration (optional)
+
+Researcher	Verify Trace Integrity
+
+Reviewer / Auditor
+
+Start Autonomous Run	Export Evidence Package
+
+Figure 5.5: Use Case Diagram
+
+ExperimentationEngine	ResearchManager	TraceLogger
+
+plan_guard	plan, budget, state	hash_chain
+
++run(plan)	+orchestrate()	+append(record)
+
++gate()	+replan()	+verify()
+
+PreflightAgent
+profile
++check()
++recheck()
+
+HypothesisAgent	SkepticAgent	DecisionAgent
+
+hypothesis, falsifiers	flags	g_hat, cost
+
++propose()	+review(result)	+decide()
+
+PreregistrationRegistry	SyntheticStressTester	UncertaintyEngine
+
+records	K, validity	alpha, q_hat
+
++commit()	+generate()	+calibrate()
+
++amend()	+retest()	+sets()
+
+Figure 5.6: Class Diagram
+
+Pre-flight
+
+Hypo-thesis
+
+Registry
+
+Experi-ment
+
+Skeptic
+
+Manager
+
+Stress Test
+
+User
+
+goal, data
+
+check
+
+verdict
+
+propose
+
+register
+
+hash
+
+run plan
+
+if promising
+
+results
+
+verdict
+
+report
+
+Figure 5.7: Sequence Diagram
+
+reject
+
+Pre-flight
+
+Hypothesising
+
+Registered
+
+Experimenting
+
+refine/pivot	promising
+
+Deciding
+
+Uncertainty
+
+Critiquing
+
+Stress-Testing
+
+stop
+
+Reporting
+
+Figure 5.8: State Machine Diagram
+
+A non-promising result passes directly from Experimenting to Deciding (transition omitted for clarity).
+
+Researcher Workstation / Institute Server
+
+Orchestrator
+(Manager
+and agents)
+
+HTTPS	LLM
+
+Provider API
+
+Experiment
+Sandbox
+(scikit-learn,
+XGBoost)
+
+Trace Store	Dataset Repos-
+
+Synthetic Data
+
+(JSONL	itory (CSV
+
+Generator
+
++ SQLite)	/ OpenML)
+
+Figure 5.9: Deployment Diagram
+
+6. OTHER SPECIFICATION
+
+6.1 ADVANTAGES
+
+• Conclusions committed before testing — eliminates post-hoc rationalisation.
+
+• Findings re-validated on distribution- and dependency-preserving synthetic data and challenged by an independent skeptic.
+
+• Calibrated, finite-sample valid conformal uncertainty attached to the final model.
+
+• Cost-aware stopping limits spending on dead-end trajectories.
+
+• Tamper-evident reasoning trace enables human verification; catch-rate gives an objective evaluation criterion.
+
+6.2 LIMITATIONS
+
+• Scope limited to tabular supervised learning (no images, text or time series).
+
+• Stress-test validity depends on synthetic-generator quality, an acknowledged open problem [16].
+
+• Hash-chain immutability does not protect against a malicious operator with full system control.
+
+• Conformal coverage assumes exchangeability of calibration and test data.
+
+• LLM non-determinism and API cost may limit reproducibility and dataset scale; thresholds are heuristic.
+
+6.3 APPLICATIONS
+
+• Verified exploratory analysis in healthcare, finance and social-science tabular studies.
+
+• Auditable AutoML assistant for data science teams requiring defensible conclusions.
+
+• Benchmark and teaching tool for studying fabrication and overfitting in ML research agents; pre-publication claim checking.
+
+7. CONCLUSIONS AND FUTURE WORK
+
+This preliminary report presented an autonomous ML research agent for verifiable reasoning. The architecture combines a pre-flight check, pre-registration, a quantitative promising-result gate, synthetic stress-testing, an adversarial skeptic, conformal uncertainty and a cost-aware stopping rule, all in an auditable trace. Two alternatives (Bayesian EIG agent, tournament red-team) were rejected on feasibility and novelty grounds. A design review added seven refinements with operational definitions for all key decision points. The report establishes requirements, project plan, system design and a feasibility analysis (Appendix A).
+
+Semester II will implement the modules, validate the synthetic generator and skeptic in isolation, build the trap-hypothesis suite and baseline, and evaluate catch-rate, calibration and token savings. Future extensions: regression and multi-table data, compressionbased overfitting diagnostic [14], cross-run learning, and a richer human-in-the-loop review interface.
+
+APPENDIX A: PROBLEM STATEMENT FEASIBILITY
+
+ASSESSMENT
+
+A.1 FORMULATION
+
+Let X be the set of m candidate features, each with a stated rationale. A finding is a feature subset F ⊆ X with |F| ≤ k. The acceptance predicate is
+
+Φ(F) = p∧g(F)∧s(F)∧q(F)∧u(F),
+
+where p = pre-registration validity (hash chain and plan conformity), g = promising gate (Eq. 5.1), s = stress retention (Eq. 5.2), q = absence of critical skeptic flags, u = conformal coverage condition.
+
+A.2 SATISFIABILITY ANALYSIS
+
+Φ is a conjunction of five Boolean unit clauses (CNF) and is satisfiable by setting all to true. For fixed F, each variable is computable in polynomial time: p in O(R) (hash recomputation); g in O(Bs) bootstraps; s in O(K) re-fits; u in one calibration pass. Verifying Φ(F) is therefore in P with cost O (Bs +K+1)Tfit .
+
+(	)
+
+A.3 COMPLEXITY CLASSIFICATION
+
+The decision problem “does F ⊆ X, |F| ≤ k exist such that Φ(F) holds?” is in NP (polynomial-size verifiable certificate). Sparse feature selection is NP-hard [33, 34]; the unrestricted formulation is therefore NP-complete type (proof sketch, not a full reduction). Theproposedsystemsidestepsexhaustivesearch: rationalegatinglimitscandidates tompre-registeredfeatures, andthebudget/iterationbounds(B, T max)giveO(T max m(Bs + K+1)Tfit ) work — polynomial. The system is a polynomial-time heuristic for this NPcomplete type problem and does not claim feature-set optimality.
+
+A.4 CONCLUSION
+
+The problem is well-formed and feasible: acceptance is efficiently verifiable, and the budget-bounded, rationale-gated search keeps the practical algorithm tractable.
+
+APPENDIX B: PLAGIARISM REPORT OF SURVEY PAPER
+
+[Plagiarism check report]
+
+APPENDIX C: SURVEY PAPER
+
+[Page 1-8 approx]
+
+REFERENCES
+
+[1] J. S. Chan et al., “MLE-bench: Evaluating machine learning agents on machine
+
+learning engineering,” in Proc. ICLR, 2025. [Online]. Available: arXiv:2410.07095
+
+[2] C. Lu et al., “The AI Scientist: Towards fully automated open-ended scientific dis-
+
+covery,” 2024, arXiv:2408.06292.
+
+[3] Y. Yamada et al., “The AI Scientist-v2: Workshop-level automated scientific dis-
+
+covery,” Sakana AI, 2025. [Online]. Available: https://pub.sakana.ai/ai-scientistv2/paper/paper.pdf
+
+[4] “The more you automate, the less you see: Hidden pitfalls of AI scientist systems,”
+
+2025, arXiv:2509.08713.
+
+[5] B. A. Nosek, C. R. Ebersole, A. C. DeHaven, and D. T. Mellor, “The preregistration
+
+revolution,” Proc. Natl. Acad. Sci. U.S.A., vol. 115, no. 11, pp. 2600–2605, 2018.
+
+[6] “Preregistration for experiments with AI agents,” in Proc. ICML, 2026,
+
+arXiv:2606.11217.
+
+[7] “Towards a science of AI agent reliability,” 2026, arXiv:2602.16666.
+
+[8] “Curie: Toward rigorous and automated scientific experimentation with AI agents,”
+
+2025, arXiv:2502.16069.
+
+[9] S. Schmidgall et al., “Agent Laboratory: Using LLM agents as research assistants,”
+
+2025, arXiv:2501.04227.
+
+[10] “Toward auditable AI scientists: A hypothesis evolution protocol (HEP) for LLM
+
+agents,” 2026, arXiv:2607.09195.
+
+[11] “FirstResearch: Auditable question formation for LLM scientific discovery agents,”
+
+2026, alphaxiv.org/abs/2607.05682.
+
+[12] “HypoForge: A self-improving multi-agent framework for automated hypothesis
+
+generation and testing via scientific skill learning,” 2026, arXiv:2608.25770.
+
+[13] “Self-reinforcing autonomous research with human-AI collaboration,” 2026,
+
+arXiv:2605.20025.
+
+[14] “What fits (into few tokens) doesn’t overfit: Compression and generalization in ML
+
+research agents,” 2026, arXiv:2606.11045.
+
+[15] “BAGEN: Are LLM agents budget-aware?,” 2026, arXiv:2606.00198.
+
+[16] “LLM-TabFlow: Synthetic tabular data generation with inter-column logical rela-
+
+tionship preservation,” 2025, arXiv:2503.02161.
+
+[17] “Exploring the heterogeneity of tabular data: A diversity-aware data generator via
+
+LLMs,” 2025, arXiv:2512.21915.
+
+[18] “A comprehensive survey of synthetic tabular data generation,” 2025,
+
+arXiv:2504.16506.
+
+[19] “MALMAS: Memory-augmented LLM-based multi-agent system for automated
+
+feature generation on tabular data,” 2026, arXiv:2604.20261.
+
+[20] “Exploring LLM agents for cleaning tabular machine learning datasets,” ETH
+
+Zurich, 2025, arXiv:2503.06664.
+
+[21] S. Kaufman, S. Rosset, C. Perlich, and O. Stitelman, “Leakage in data mining:
+
+Formulation, detection, and avoidance,” ACM Trans. Knowl. Discov. Data, vol. 6, no. 4, Art. 15, 2012.
+
+[22] “Position: Prioritize identifying structure, not complex models, for scientific dis-
+
+covery,” 2026, arXiv:2606.02632.
+
+[23] “Uncertainty quantification for LLM agents: A taxonomy, an evaluation protocol,
+
+and an empirical study,” 2026, arXiv:2609.07395.
+
+[24] “Uncertainty quantification in LLM agents: Foundations, emerging challenges, and
+
+opportunities,” 2026, arXiv:2602.05073.
+
+[25] A. N. Angelopoulos and S. Bates, “A gentle introduction to conformal prediction
+
+and distribution-free uncertainty quantification,” 2021, arXiv:2107.07511.
+
+[26] V. Vovk, A. Gammerman, and G. Shafer, Algorithmic Learning in a Random World.
+
+New York, NY, USA: Springer, 2005.
+
+[27] B. W. Boehm, Software Engineering Economics. Englewood Cliffs, NJ, USA: Pren-
+
+tice Hall, 1981.
+
+[28] R. S. Pressman, Software Engineering: A Practitioner’s Approach. New York, NY,
+
+USA: McGraw-Hill.
+
+[29] F. Pedregosa et al., “Scikit-learn: Machine learning in Python,” J. Mach. Learn.
+
+Res., vol. 12, pp. 2825–2830, 2011.
+
+[30] T. Chen and C. Guestrin, “XGBoost: A scalable tree boosting system,” in Proc.
+
+22nd ACM SIGKDD, 2016, pp. 785–794.
+
+[31] M. Ojala and G. C. Garriga, “Permutation tests for studying classifier performance,”
+
+J. Mach. Learn. Res., vol. 11, pp. 1833–1863, 2010.
+
+[32] B. Efron and R. J. Tibshirani, An Introduction to the Bootstrap. New York, NY,
+
+USA: Chapman & Hall, 1993.
+
+[33] E.AmaldiandV.Kann, “Ontheapproximabilityofminimizingnonzerovariablesor
+
+unsatisfied relations in linear systems,” Theor. Comput. Sci., vol. 209, pp. 237–260, 1998.
+
+[34] M. R. Garey and D. S. Johnson, Computers and Intractability: A Guide to the The-
+
+ory of NP-Completeness. San Francisco, CA, USA: W. H. Freeman, 1979.
