@@ -1,0 +1,1 @@
+this is the app I want to make using an AI agent. Help me define its constraints and requirements more precisely by asking me questions and grilling me. Also give a recommended answer to each question. Your goal is to create clean, concise, spec files required by the AI agent to create the app, inside this directory:
