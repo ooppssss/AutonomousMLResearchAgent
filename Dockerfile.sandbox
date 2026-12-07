@@ -1,0 +1,16 @@
+FROM python:3.11-slim
+
+RUN useradd --create-home --shell /bin/bash rdhuser
+
+RUN pip install --no-cache-dir \
+    numpy==1.26.4 \
+    pandas==2.2.2 \
+    scikit-learn==1.5.1 \
+    xgboost==2.1.0 \
+    lightgbm==4.5.0 \
+    scipy==1.14.0 \
+    joblib==1.4.2 \
+    pydantic==2.8.2
+
+USER rdhuser
+WORKDIR /home/rdhuser

@@ -1,6 +1,10 @@
 from .config import ModelConfig, load_model_config
 from .models import LLMResponse
-from .router import LLMRouter
+
+try:
+    from .router import LLMRouter
+except ImportError:
+    LLMRouter = None  # type: ignore[assignment,misc]
 
 __all__ = [
     "ModelConfig",

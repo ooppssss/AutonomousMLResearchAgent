@@ -1,0 +1,35 @@
+tiers:
+  local:
+    provider: ollama
+    model: "qwen2.5:7b-instruct"
+    base_url: "http://localhost:11434"
+    min_tokens_per_sec: 10
+  light:
+    provider: anthropic
+    model: "claude-3-5-haiku-latest"
+  frontier:
+    provider: anthropic
+    model: "claude-3-5-sonnet-latest"
+
+fallback:
+  local: light
+  light: frontier
+
+prices_usd_per_mtok:
+  local:    {in: 0.0, out: 0.0}
+  light:    {in: 0.80, out: 4.00}
+  frontier: {in: 3.00, out: 15.00}
+
+compute_usd_per_cpu_second: 0.00002
+
+routing:
+  json_repair: local
+  log_summary: local
+  report_format: local
+  literature_summary: light
+  dataset_audit: light
+  approach_ranking: light
+  protocol_draft: frontier
+  assertion_write: frontier
+  remediation_plan: frontier
+  critique: frontier

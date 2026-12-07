@@ -1,0 +1,41 @@
+flags:
+  lock_protocol: true
+  verification: true
+  critic: true
+  decision_policy: true
+  routing: true
+  single_agent: false
+
+sandbox:
+  image: rdh-sandbox
+  cpus: 2
+  memory: 4g
+  pids: 256
+  timeout_experiment_s: 600
+  timeout_check_s: 60
+  timeout_dryrun_s: 10
+
+split:
+  test_frac: 0.2
+  cv_folds: 5
+
+gate:
+  bootstrap: 1000
+  ci: 0.95
+  delta: 0.01
+
+stopping:
+  alpha: 0.5
+  k: 2
+  T_max: 10
+
+checks:
+  leak_metric: 0.95
+  reliance_share: 0.60
+  trivial_margin: 0.02
+  split_std: 0.02
+  split_range: 0.05
+  repro_tol: 0.005
+  shift_auc: 0.70
+  noise_drop: 0.05
+  group_gap: 0.15

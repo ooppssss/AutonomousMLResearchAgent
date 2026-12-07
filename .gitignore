@@ -35,3 +35,7 @@ Thumbs.db
 # Project
 /temp
 *.log
+
+# Runtime harness artifacts
+runs/
+preregistrations/

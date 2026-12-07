@@ -1,0 +1,14 @@
+delta: 0.015
+stopping:
+  alpha: 0.5
+  k: 2
+  T_max: 4
+budget_usd_per_run: 0.25
+seeds:
+  A: 3
+  P: 3
+  B: 1
+  S: 1
+  P_no_routing: 1
+recovery_tol: 0.03
+frozen_sha256: 0b9d2813be1f65e1b89704a92cc23173b41d018e2cc1956ead1f2016988ddb76
